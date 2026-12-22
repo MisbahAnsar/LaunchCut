@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 33% 97%;
+    --foreground: 24 12% 10%;
+    --card: 40 40% 99%;
+    --card-foreground: 24 12% 10%;
+    --popover: 40 40% 99%;
+    --popover-foreground: 24 12% 10%;
+    --primary: 24 12% 10%;
+    --primary-foreground: 40 33% 97%;
+    --secondary: 36 24% 93%;
+    --secondary-foreground: 24 12% 10%;
+    --muted: 36 20% 93%;
+    --muted-foreground: 24 8% 40%;
+    --accent: 200 55% 92%;
+    --accent-foreground: 210 30% 16%;
+    --destructive: 0 55% 42%;
+    --destructive-foreground: 40 33% 97%;
+    --border: 30 16% 86%;
+    --input: 30 16% 86%;
+    --ring: 24 12% 10%;
+    --radius: 1rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    background-image:
+      radial-gradient(circle at top, rgba(255, 255, 255, 0.9), transparent 42%),
+      linear-gradient(180deg, #fbf8f3 0%, #f4efe6 100%);
+    min-height: 100vh;
+  }
+}
