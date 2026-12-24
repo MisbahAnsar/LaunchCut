@@ -12,7 +12,7 @@
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, HTTP actions, scheduled functions, realtime queries
 - **Auth:** none
 - **AI models:** glm-5.3, gpt-image-2, kling-25-turbo, elevenlabs-multilingual-v2
-- **Started:** 2026-12-22T21:39:02Z
+- **Started:** 2026-12-22T21:58:33Z
 - **Last updated:** 2026-12-24T13:37:00Z
 
 ## Partner evidence
@@ -23,7 +23,7 @@
 
 ## Log
 
-### 2026-12-23
+### 2026-12-22
 Scaffolded a Next.js + shadcn Convex starter. Visitors can open Chat, see recent messages, and send a new one under a random name. Convex features: schema, tables, queries, mutations, realtime queries (`convex/schema.ts`, `convex/messages.ts`, `app/product/Chat/Chat.tsx`). No Git history yet, so start and update times come from source-file timestamps.
 
 ### 2026-12-22

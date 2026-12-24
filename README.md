@@ -1,4 +1,12 @@
-# Welcome to your Convex + Next.js app
+# LaunchCut
+
+Paste a product URL or GitHub repo and get a 3-scene launch video with a storyboard, Hedra cost estimate, and an in-browser reel.
+
+- **Live app:** https://launchcut-ashy.vercel.app
+- **Repo:** https://github.com/MisbahAnsar/LaunchCut
+- **Partner stack:** Convex (schema, queries, mutations, actions, HTTP webhooks, realtime studio), Firecrawl (URL scraping), Hedra (storyboard, cost estimate, image/video/speech jobs)
+
+## Convex + Next.js starter
 
 This is a [Convex](https://convex.dev/) project created with [`npm create convex`](https://www.npmjs.com/package/create-convex).
 
