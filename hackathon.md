@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** glm-5.3, gpt-image-2, kling-25-turbo, elevenlabs-multilingual-v2
 - **Started:** 2026-12-22T21:58:33Z
-- **Last updated:** 2026-12-24T13:37:00Z
+- **Last updated:** 2026-12-24T15:45:00Z
 
 ## Partner evidence
 
@@ -31,3 +31,6 @@ Replaced the starter chat with LaunchCut. A visitor can paste a URL, inspect two
 
 ### 2026-12-24 - bd3b348
 Deployed LaunchCut to production. The Next.js frontend runs on Vercel with NEXT_PUBLIC_CONVEX_URL pointing at the production Convex deployment, which serves the schema, queries, mutations, actions, and the signed POST /hedra-webhook HTTP action. The two seeded showcase reels (Convex, HeyKiki) load and play in the live studio at zero API spend. Firecrawl and Hedra API keys are pending, not configured on the production deployment, so live generation is code-wired but not verified end-to-end: submitting a URL currently shows a readable FIRECRAWL_API_KEY is not set error. Convex features: schema, indexes, queries, mutations, actions, HTTP actions, scheduled functions, realtime queries (convex/schema.ts, convex/pipeline.ts, convex/http.ts, convex/jobs.ts, app/page.tsx).
+
+### 2026-12-24 - 8033f6b
+Replaced the placeholder showcase clips with pre-rendered sample reels made for the showcase, not Hedra output. Each of the six seeded scenes is now an 8 s 1080p motion-graphics clip (animated product UI, kinetic type, camera moves) rendered frame by frame from HTML in headless Chromium with Playwright and encoded with ffmpeg. The voiceover is each scene's seeded script read by Kokoro-82M, a local open-weight TTS model, muxed into the clip over a synthesized pad; seed data is unchanged. The landing page now autoplays a hero montage and a playing scene filmstrip, and the studio player plays the reel gaplessly with sound, synced captions, seek and mute. Live Firecrawl and Hedra generation is unchanged and still waits on API keys (`tools/reels/render.mjs`, `tools/reels/scenes/`, `components/launch/reel-player.tsx`, `app/page.tsx`).
