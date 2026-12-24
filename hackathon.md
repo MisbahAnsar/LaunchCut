@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** glm-5.3, gpt-image-2, kling-25-turbo, elevenlabs-multilingual-v2
 - **Started:** 2026-12-22T21:58:33Z
-- **Last updated:** 2026-12-24T17:36:53Z
+- **Last updated:** 2026-12-24T19:00:00Z
 
 ## Partner evidence
 
@@ -37,3 +37,6 @@ Replaced the placeholder showcase clips with pre-rendered sample reels made for 
 
 ### 2026-12-24 - 4d6ce1d
 Re-cut the six pre-rendered sample reels and the hero montage in a faster, beat-synced motion-graphics style. These are still samples made for the showcase, not Hedra output. Each scene is an HTML page captured frame by frame at 60 fps in headless Chromium and encoded with ffmpeg. Cuts land on a 112.5 BPM grid, on-screen words are timed to each spoken word (faster-whisper word timings over the Kokoro-82M voiceover), and the music and sound effects are synthesized locally in `tools/reels/music.py`, with no third-party audio. The seeded scripts and seed data are unchanged. The site header is now a floating glass pill. Past 40 px of scroll it narrows from 1200 to 940 px with a spring ease, and its tint and edge blur fade in. Anchors still land below it. Live Firecrawl and Hedra generation is unchanged and still waits on API keys (`tools/reels/`, `components/launch/site-header.tsx`, `app/globals.css`).
+
+### 2026-12-24 - 17dcfac
+Redesigned the frontend's visual system without changing behavior. The landing page, studio, stack inspector and project page now use a white page, `#f6f6f3` surfaces, `#e9e9e5` hairline borders and `#131316` ink. Type is Inter, with Instrument Serif italic kept for two emphasis words and Geist Mono for prices, model ids and timestamps. The cream background, purple accent, decorative gradients, pastel tiles, heavy shadows, fake browser chrome and wide-tracked uppercase labels are gone. Buttons are now solid or hairline pills, and one blue accent is used only for focus rings and live-status dots. The sample videos, the 70 s scene filmstrip, the studio player and all Convex calls are unchanged, and `tools/verify/site.mjs` now also checks that the filmstrip keeps its 70 s loop, pauses on hover and opens the studio on click (`app/globals.css`, `tailwind.config.ts`, `app/page.tsx`, `components/launch/`).
