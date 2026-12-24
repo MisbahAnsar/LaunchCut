@@ -65,9 +65,9 @@ const SCENE_DOT_STYLE: Record<string, string> = {
 };
 
 const STAGES = [
-  { key: "image", label: "image", icon: ImageIcon },
-  { key: "video", label: "video", icon: Film },
-  { key: "voice", label: "voice", icon: Mic },
+  { key: "image", label: "Image", icon: ImageIcon },
+  { key: "video", label: "Video", icon: Film },
+  { key: "voice", label: "Voice", icon: Mic },
 ];
 
 export function Studio({ projectId }: { projectId: Id<"projects"> }) {
