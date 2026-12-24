@@ -48,6 +48,9 @@ export default {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
+        line: "#e7e1d6",
+        paper: "#f7f4ee",
+        ink: "#191612",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -62,6 +65,9 @@ export default {
       fontFamily: {
         sans: ["var(--font-geist-sans)", "ui-sans-serif", "system-ui"],
         serif: ["var(--font-newsreader)", "ui-serif", "Georgia"],
+      },
+      maxWidth: {
+        shell: "1180px",
       },
       borderRadius: {
         lg: "var(--radius)",

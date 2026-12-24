@@ -4,25 +4,25 @@
 
 @layer base {
   :root {
-    --background: 40 33% 97%;
-    --foreground: 24 12% 10%;
-    --card: 40 40% 99%;
-    --card-foreground: 24 12% 10%;
-    --popover: 40 40% 99%;
-    --popover-foreground: 24 12% 10%;
-    --primary: 24 12% 10%;
-    --primary-foreground: 40 33% 97%;
+    --background: 40 33% 96%;
+    --foreground: 30 9% 9%;
+    --card: 40 50% 99%;
+    --card-foreground: 30 9% 9%;
+    --popover: 40 50% 99%;
+    --popover-foreground: 30 9% 9%;
+    --primary: 30 9% 9%;
+    --primary-foreground: 40 33% 96%;
     --secondary: 36 24% 93%;
-    --secondary-foreground: 24 12% 10%;
-    --muted: 36 20% 93%;
-    --muted-foreground: 24 8% 40%;
-    --accent: 200 55% 92%;
-    --accent-foreground: 210 30% 16%;
-    --destructive: 0 55% 42%;
-    --destructive-foreground: 40 33% 97%;
-    --border: 30 16% 86%;
-    --input: 30 16% 86%;
-    --ring: 24 12% 10%;
+    --secondary-foreground: 30 9% 9%;
+    --muted: 36 24% 93%;
+    --muted-foreground: 30 6% 42%;
+    --accent: 234 70% 94%;
+    --accent-foreground: 234 34% 24%;
+    --destructive: 0 60% 44%;
+    --destructive-foreground: 40 33% 96%;
+    --border: 34 18% 87%;
+    --input: 34 18% 87%;
+    --ring: 234 62% 62%;
     --radius: 1rem;
   }
 
@@ -36,9 +36,128 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    background-image:
-      radial-gradient(circle at top, rgba(255, 255, 255, 0.9), transparent 42%),
-      linear-gradient(180deg, #fbf8f3 0%, #f4efe6 100%);
+    background-color: #f7f4ee;
+    background-image: linear-gradient(180deg, #faf8f3 0%, #f6f2ea 60%, #f4efe6 100%);
     min-height: 100vh;
+  }
+
+  ::selection {
+    background: rgba(99, 120, 253, 0.18);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .glow-hero {
+    background:
+      radial-gradient(64% 46% at 50% -6%, rgba(99, 120, 253, 0.32) 0%, rgba(99, 120, 253, 0.1) 42%, rgba(99, 120, 253, 0) 72%),
+      radial-gradient(34% 34% at 4% 4%, rgba(255, 196, 158, 0.36) 0%, rgba(255, 196, 158, 0) 70%),
+      radial-gradient(34% 34% at 96% 2%, rgba(150, 218, 255, 0.32) 0%, rgba(150, 218, 255, 0) 70%);
+  }
+
+  .glow-cta {
+    background:
+      radial-gradient(70% 120% at 50% 110%, rgba(99, 120, 253, 0.55) 0%, rgba(99, 120, 253, 0.14) 46%, rgba(99, 120, 253, 0) 74%),
+      linear-gradient(180deg, #f8f5ef 0%, #f2eee6 100%);
+  }
+
+  .glow-card-blue {
+    background:
+      radial-gradient(60% 70% at 50% 100%, rgba(99, 120, 253, 0.2) 0%, rgba(99, 120, 253, 0) 70%),
+      linear-gradient(180deg, #f5f3ff 0%, #e9e7ff 100%);
+  }
+
+  .glow-card-peach {
+    background:
+      radial-gradient(60% 70% at 50% 100%, rgba(255, 172, 120, 0.28) 0%, rgba(255, 172, 120, 0) 70%),
+      linear-gradient(180deg, #fdf6ef 0%, #fbe9d8 100%);
+  }
+
+  .glow-card-mint {
+    background:
+      radial-gradient(60% 70% at 50% 100%, rgba(88, 200, 160, 0.24) 0%, rgba(88, 200, 160, 0) 70%),
+      linear-gradient(180deg, #f3faf5 0%, #e2f3ea 100%);
+  }
+
+  .glow-card-sand {
+    background:
+      radial-gradient(60% 70% at 50% 100%, rgba(220, 190, 120, 0.26) 0%, rgba(220, 190, 120, 0) 70%),
+      linear-gradient(180deg, #fbf7ee 0%, #f3ead6 100%);
+  }
+
+  .shadow-soft {
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.9) inset,
+      0 24px 48px -32px rgba(35, 30, 20, 0.35);
+  }
+
+  .shadow-lift {
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.95) inset,
+      0 30px 60px -30px rgba(35, 30, 20, 0.4),
+      0 2px 6px -2px rgba(35, 30, 20, 0.1);
+  }
+
+  .mask-fade-x {
+    mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  }
+
+  .animate-rise {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .animate-marquee {
+    animation: marquee 46s linear infinite;
+  }
+
+  .animate-marquee-wrap:hover .animate-marquee {
+    animation-play-state: paused;
+  }
+
+  .animate-pulse-dot {
+    animation: pulse-dot 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-marquee,
+  .animate-pulse-dot {
+    animation: none;
   }
 }

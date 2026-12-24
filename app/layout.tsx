@@ -15,8 +15,9 @@ const newsreader = Newsreader({
 });
 
 export const metadata: Metadata = {
-  title: "LaunchCut",
-  description: "Paste a link. Get a launch video.",
+  title: "LaunchCut — paste a link. get a launch video.",
+  description:
+    "Paste a product URL or GitHub repo and get a three-scene launch video with storyboard, upfront cost estimate, and voiceover.",
 };
 
 export default function RootLayout({
