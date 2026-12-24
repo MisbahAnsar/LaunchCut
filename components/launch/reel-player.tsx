@@ -35,7 +35,9 @@ function clock(seconds: number) {
 }
 
 function sceneLabel(title: string) {
-  return title === "cta" ? "CTA" : title.replace(/-/g, " ");
+  if (title === "cta") return "CTA";
+  const label = title.replace(/-/g, " ");
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 function carriesAudio(scene: ReelScene) {
@@ -235,7 +237,7 @@ export function ReelPlayer({ scenes }: { scenes: ReelScene[] }) {
 
   if (!current) {
     return (
-      <div className="rounded-[24px] border border-dashed border-black/10 bg-white/60 px-6 py-16 text-center text-sm text-muted-foreground">
+      <div className="rounded-[24px] border border-dashed border-line bg-white px-6 py-16 text-center text-[14px] text-ink-muted">
         The reel shows up once all three scenes have a clip.
       </div>
     );
@@ -302,7 +304,7 @@ export function ReelPlayer({ scenes }: { scenes: ReelScene[] }) {
 
   return (
     <div
-      className="overflow-hidden rounded-[28px] bg-[#111110] p-2 text-white shadow-frame sm:p-2.5"
+      className="overflow-hidden rounded-[28px] bg-ink p-2 text-white shadow-media ring-1 ring-black/[0.06] sm:p-2.5"
       data-reel-scene={index}
       data-reel-playing={playing ? "true" : "false"}
     >
@@ -348,7 +350,7 @@ export function ReelPlayer({ scenes }: { scenes: ReelScene[] }) {
           />
         ) : null}
 
-        <span className="pointer-events-none absolute left-3 top-3 hidden items-center sm:inline-flex gap-2 rounded-full bg-black/45 px-3 py-1.5 text-[12px] font-medium text-white/90 backdrop-blur-md sm:left-4 sm:top-4">
+        <span className="pointer-events-none absolute left-3 top-3 hidden items-center sm:inline-flex gap-2 rounded-full bg-[#131316]/70 px-3 py-1.5 text-[13px] font-medium text-white backdrop-blur-md sm:left-4 sm:top-4">
           <span className="font-mono text-white/60">0{index + 1}</span>
           {sceneLabel(current.title)}
         </span>
@@ -366,7 +368,7 @@ export function ReelPlayer({ scenes }: { scenes: ReelScene[] }) {
             }
             className="absolute inset-0 flex items-center justify-center bg-black/10 transition-colors hover:bg-black/20"
           >
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-ink shadow-[0_20px_40px_-12px_rgba(0,0,0,0.55)] transition-transform duration-200 hover:scale-105 sm:h-20 sm:w-20">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-ink shadow-media transition-transform duration-200 hover:scale-105 sm:h-20 sm:w-20">
               {ended ? (
                 <RotateCcw className="h-7 w-7" />
               ) : (
@@ -390,7 +392,7 @@ export function ReelPlayer({ scenes }: { scenes: ReelScene[] }) {
         {captions && cue && started ? (
           <p
             aria-live="polite"
-            className="pointer-events-none absolute inset-x-4 bottom-4 mx-auto hidden w-fit max-w-[90%] text-balance rounded-xl bg-black/65 px-4 py-2 text-center text-[15px] font-medium leading-6 text-white backdrop-blur-sm sm:block md:text-[17px]"
+            className="pointer-events-none absolute inset-x-4 bottom-4 mx-auto hidden w-fit max-w-[90%] text-balance rounded-[12px] bg-[#131316]/75 px-4 py-2 text-center text-[15px] font-medium leading-6 text-white backdrop-blur-sm sm:block md:text-[17px]"
           >
             {cue.text}
           </p>
@@ -546,10 +548,10 @@ export function ReelPlayer({ scenes }: { scenes: ReelScene[] }) {
                 </span>
               </span>
               <span className="hidden min-w-0 sm:block">
-                <span className="block font-mono text-[11px] text-white/50">
+                <span className="block font-mono text-[12px] text-white/50">
                   0{sceneIndex + 1}
                 </span>
-                <span className="block truncate text-[13px] capitalize text-white/90">
+                <span className="block truncate text-[13px] text-white/90">
                   {sceneLabel(scene.title)}
                 </span>
               </span>
@@ -558,7 +560,7 @@ export function ReelPlayer({ scenes }: { scenes: ReelScene[] }) {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] px-3 pb-2 pt-3 text-[12px] text-white/55">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] px-3 pb-2 pt-3 text-[12px] text-white/60">
         <span>
           {carriesAudio(current)
             ? "Pre-rendered sample reel · motion graphics + local TTS voiceover"
@@ -571,7 +573,7 @@ export function ReelPlayer({ scenes }: { scenes: ReelScene[] }) {
               download
               className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/15 px-3 text-white/80 transition-colors hover:border-white/40 hover:text-white"
             >
-              <Download className="h-3.5 w-3.5" /> clip
+              <Download className="h-3.5 w-3.5" /> Clip
             </a>
           ) : null}
           {current.audioUrl ? (
@@ -580,7 +582,7 @@ export function ReelPlayer({ scenes }: { scenes: ReelScene[] }) {
               download
               className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/15 px-3 text-white/80 transition-colors hover:border-white/40 hover:text-white"
             >
-              <Download className="h-3.5 w-3.5" /> voice
+              <Download className="h-3.5 w-3.5" /> Voice
             </a>
           ) : null}
         </span>

@@ -41,7 +41,8 @@ export function LaunchCutMark({
         />
         <path
           d="m15 15.5 3.5 3.5"
-          stroke="#8f9cff"
+          stroke="currentColor"
+          strokeOpacity="0.5"
           strokeWidth="2.4"
           strokeLinecap="round"
         />
@@ -105,7 +106,7 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
             <span aria-hidden className="nav-glass-layer nav-glass-rim" />
             <Link
               href="/"
-              className="flex shrink-0 items-center gap-2.5 rounded-lg text-[17px] font-semibold tracking-[-0.02em] text-ink"
+              className="flex shrink-0 items-center gap-2.5 rounded-lg text-[17px] font-semibold tracking-[-0.03em] text-ink"
             >
               <LaunchCutMark />
               LaunchCut
@@ -121,7 +122,7 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
                     <Link
                       key={link.href}
                       href={link.href}
-                      className="whitespace-nowrap rounded-full px-3 py-1.5 text-[14.5px] font-medium text-ink/70 transition-colors hover:bg-black/[0.05] hover:text-ink"
+                      className="whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] font-medium text-ink-soft transition-colors hover:bg-black/[0.04] hover:text-ink"
                     >
                       {link.label}
                     </Link>
@@ -133,13 +134,13 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="LaunchCut source on GitHub"
-                className="ml-1 hidden h-9 w-9 items-center justify-center rounded-full text-ink/70 transition-colors hover:bg-black/[0.05] hover:text-ink sm:flex"
+                className="ml-1 hidden h-9 w-9 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-black/[0.04] hover:text-ink sm:flex"
               >
                 <Github className="h-[18px] w-[18px]" />
               </a>
               <Link
                 href={compact ? "/" : "/#studio"}
-                className="ml-1 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-ink px-4 text-[14px] font-medium text-white transition-colors hover:bg-black"
+                className="btn-primary ml-1 h-10 gap-1.5 px-4 text-[14px]"
               >
                 {compact ? "Back to LaunchCut" : "Open the studio"}
                 <ArrowUpRight className="hidden h-4 w-4 sm:block" />
@@ -151,9 +152,13 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
                   aria-expanded={open}
                   aria-controls="mobile-nav"
                   onClick={() => setOpen((value) => !value)}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-black/[0.05] lg:hidden"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-black/[0.04] lg:hidden"
                 >
-                  {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                  {open ? (
+                    <X className="h-5 w-5" />
+                  ) : (
+                    <Menu className="h-5 w-5" />
+                  )}
                 </button>
               ) : null}
             </div>
@@ -174,7 +179,7 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-2xl px-4 py-3 text-[16px] font-medium text-ink/80 hover:bg-black/[0.05] hover:text-ink"
+                  className="block rounded-[16px] px-4 py-3 text-[16px] font-medium text-ink-soft hover:bg-surface hover:text-ink"
                 >
                   {link.label}
                 </Link>

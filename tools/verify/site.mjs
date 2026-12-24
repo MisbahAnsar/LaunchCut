@@ -87,6 +87,89 @@ async function stripCheck(page, tag) {
   log(`${tag}.strip`, s);
 }
 
+async function marqueeCheck(page, tag) {
+  const wrap = page.locator('section[aria-label="Sample reel scenes"]');
+  const track = wrap.locator(".animate-marquee");
+  await wrap.scrollIntoViewIfNeeded();
+  await page.mouse.move(2, 2);
+  const x = () => track.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+  const anim = await track.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { name: cs.animationName, duration: cs.animationDuration, timing: cs.animationTimingFunction, iteration: cs.animationIterationCount };
+  });
+  const m0 = await x();
+  await page.waitForTimeout(1000);
+  const m1 = await x();
+  const wb = await wrap.boundingBox();
+  const px = wb.x + wb.width * 0.5;
+  const py = wb.y + wb.height * 0.5;
+  await page.mouse.move(px, py);
+  await page.waitForTimeout(400);
+  const h0 = await x();
+  await page.waitForTimeout(1000);
+  const h1 = await x();
+  const playState = await track.evaluate((el) => getComputedStyle(el).animationPlayState);
+  await page.mouse.move(2, 2);
+  await page.waitForTimeout(800);
+  const r0 = await x();
+  await page.waitForTimeout(600);
+  const r1 = await x();
+  const cardStyle = await wrap.locator("button").first().evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    return { radius: cs.borderTopLeftRadius, width: Math.round(r.width), height: Math.round(r.height), shadow: cs.boxShadow };
+  });
+  const mask = await wrap.evaluate((el) => getComputedStyle(el).maskImage || getComputedStyle(el).webkitMaskImage);
+  await page.mouse.move(px, py);
+  await page.waitForTimeout(400);
+  const targetLabel = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest("button")?.getAttribute("aria-label") ?? null, [px, py]);
+  const brand = targetLabel?.includes("HeyKiki") ? "HeyKiki" : "Convex";
+  await page.mouse.click(px, py);
+  await page.waitForTimeout(1800);
+  const opened = await page.evaluate(() => {
+    const studio = document.getElementById("studio").getBoundingClientRect();
+    const sel = [...document.querySelectorAll('[aria-label="Projects"] [role="tab"]')].find((t) => t.getAttribute("aria-selected") === "true");
+    const player = document.querySelector("[data-reel-playing]")?.getBoundingClientRect();
+    return { selectedTab: sel?.textContent?.trim() ?? null, studioTop: Math.round(studio.top), playerTop: player ? Math.round(player.top) : null, studioInView: studio.top < innerHeight && studio.bottom > 0 };
+  });
+  log(`${tag}.marquee`, {
+    anim,
+    movingPxPerSec: +(m0 - m1).toFixed(1),
+    hoverPaused: Math.abs(h1 - h0) < 0.5,
+    playStateOnHover: playState,
+    resumedAfterHover: Math.abs(r1 - r0) > 1,
+    card: cardStyle,
+    edgeFade: mask,
+    clicked: targetLabel,
+    opened: { ...opened, expected: brand, ok: opened.selectedTab === brand && opened.studioInView },
+  });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(500);
+}
+
+async function sectionShots(page, tag) {
+  const vw = page.viewportSize().width;
+  const shoot = async (from, to, file) => {
+    await from.scrollIntoViewIfNeeded();
+    await to.scrollIntoViewIfNeeded();
+    await from.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1600);
+    const y = await page.evaluate(() => scrollY);
+    const a = await from.boundingBox();
+    const b = await to.boundingBox();
+    const top = a.y + y;
+    const bottom = b.y + b.height + y;
+    await page.screenshot({ path: path.join(OUT, file), type: "jpeg", quality: 80, fullPage: true, clip: { x: 0, y: top, width: vw, height: bottom - top } });
+  };
+  const section = (text) => page.locator("main > section").filter({ hasText: text }).first();
+  await page.addStyleTag({ content: "header.sticky{visibility:hidden!important}" });
+  await shoot(page.locator("#how"), page.locator("#how"), `${tag}-how-it-works.jpg`);
+  await shoot(section("Everything a launch reel needs"), page.locator("#stack"), `${tag}-features-stack.jpg`);
+  await shoot(page.locator("#faq"), section("Ready to make your"), `${tag}-faq-cta.jpg`);
+  await shoot(page.locator("#studio"), page.locator("#studio"), `${tag}-studio-section.jpg`);
+  await page.addStyleTag({ content: "header.sticky{visibility:visible!important}" });
+}
+
 async function fullPage(page, file) {
   const h = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < h; y += 500) {
@@ -155,7 +238,9 @@ for (const [w, h, tag] of [[1440, 900, "desktop"], [390, 844, "mobile"]]) {
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", "1", "-i", path.join(dir, "%d.jpg"), "-vf", "scale=480:-1,tile=4x2:padding=6:color=white", "-frames:v", "1", path.join(OUT, "hero-frame-strip.jpg")]);
   }
   await stripCheck(page, tag);
+  await marqueeCheck(page, tag);
   await fullPage(page, `${tag}-full.jpg`);
+  await sectionShots(page, tag);
   await reelCheck(page, tag, "Convex", `${tag}-studio-convex.jpg`);
   await reelCheck(page, tag, "HeyKiki", `${tag}-studio-heykiki.jpg`);
   log(`${tag}.consoleErrors`, errors.slice(0, 5));

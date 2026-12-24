@@ -48,10 +48,14 @@ export default {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
-        line: "#e9e4d8",
-        paper: "#f9f7f1",
-        ink: "#2a2923",
-        iris: "#6378fd",
+        line: "#e9e9e5",
+        surface: "#f6f6f3",
+        ink: {
+          DEFAULT: "#131316",
+          soft: "#44444d",
+          muted: "#6b6b74",
+        },
+        focus: "#2f7bf2",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -64,12 +68,24 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-outfit)", "ui-sans-serif", "system-ui"],
+        sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
         serif: ["var(--font-instrument)", "ui-serif", "Georgia"],
-        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+        mono: [
+          "var(--font-mono)",
+          "ui-monospace",
+          "SFMono-Regular",
+          "monospace",
+        ],
       },
       maxWidth: {
-        shell: "1240px",
+        shell: "1160px",
+      },
+      boxShadow: {
+        hairline: "0 1px 2px rgb(0 0 0 / 0.04)",
+        media: "0 18px 40px -22px rgb(20 40 70 / 0.35)",
+        nav: "0 1px 1px rgb(20 50 90 / 0.04), 0 10px 32px -12px rgb(20 50 90 / 0.16)",
+        press:
+          "inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(0 0 0 / 0.16)",
       },
       borderRadius: {
         lg: "var(--radius)",

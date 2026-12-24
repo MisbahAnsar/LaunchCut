@@ -14,28 +14,24 @@ const STEPS = [
   {
     title: "Paste a link",
     copy: "A product site or a GitHub repo. No account, no timeline editor, no sign-up wall.",
-    dot: "#f3c6ff",
   },
   {
     title: "Firecrawl reads the page",
     copy: "Title, description, markdown and brand colors land in Convex as they arrive.",
-    dot: "#c9d2ff",
   },
   {
     title: "Hedra writes and prices it",
     copy: "A three-scene storyboard, an estimate before anything runs, and one job per scene.",
-    dot: "#fff2a8",
   },
   {
     title: "Watch the reel land",
     copy: "Keyframes chain into clips, voiceover joins them, and the reel plays in the browser.",
-    dot: "#b9f0ef",
   },
 ];
 
 function Panel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-full max-w-[520px] rounded-[20px] border border-white/70 bg-white/90 p-4 shadow-[0_30px_60px_-30px_rgba(60,60,120,0.45)] backdrop-blur sm:p-5">
+    <div className="w-full max-w-[520px] rounded-[20px] border border-line bg-white p-4 shadow-hairline sm:p-5">
       {children}
     </div>
   );
@@ -45,24 +41,19 @@ function StepVisual({ step }: { step: number }) {
   if (step === 0) {
     return (
       <Panel>
-        <div className="flex items-center gap-2 text-[12px] text-ink/50">
-          <span className="h-2.5 w-2.5 rounded-full bg-black/10" />
-          <span className="h-2.5 w-2.5 rounded-full bg-black/10" />
-          <span className="h-2.5 w-2.5 rounded-full bg-black/10" />
-          <span className="ml-2">launchcut</span>
-        </div>
-        <div className="mt-4 rounded-[14px] border border-black/[0.07] bg-white p-3.5">
+        <p className="text-[13px] text-ink-muted">New cut</p>
+        <div className="mt-3 rounded-[12px] border border-focus bg-white p-3.5 shadow-[0_0_0_4px_rgb(47_123_242/0.12)]">
           <div className="flex items-center gap-2.5 text-[15px] text-ink">
-            <Link2 className="h-4 w-4 text-ink/45" />
+            <Link2 className="h-4 w-4 text-ink-muted" />
             https://www.convex.dev
-            <span className="h-5 w-px animate-pulse bg-iris" />
+            <span className="h-5 w-px animate-pulse bg-ink" />
           </div>
           <div className="mt-6 flex items-center justify-between">
-            <div className="flex gap-1.5 text-[12px]">
-              <span className="rounded-full border border-black/10 px-2.5 py-1 text-ink/60">
+            <div className="flex gap-1.5 text-[13px]">
+              <span className="rounded-full border border-line px-2.5 py-1 text-ink-soft">
                 convex.dev
               </span>
-              <span className="rounded-full border border-black/10 px-2.5 py-1 text-ink/60">
+              <span className="rounded-full border border-line px-2.5 py-1 text-ink-soft">
                 heykiki.lol
               </span>
             </div>
@@ -77,31 +68,31 @@ function StepVisual({ step }: { step: number }) {
   if (step === 1) {
     return (
       <Panel>
-        <div className="flex items-center justify-between text-[12px]">
-          <span className="rounded-full bg-[#fff0e6] px-2.5 py-1 font-medium text-[#b4561d]">
-            firecrawl · scrape
+        <div className="flex items-center justify-between text-[13px]">
+          <span className="rounded-full border border-line bg-surface px-2.5 py-1 font-medium text-ink">
+            Firecrawl · scrape
           </span>
-          <span className="font-mono text-ink/40">convex.dev</span>
+          <span className="font-mono text-[12px] text-ink-muted">
+            convex.dev
+          </span>
         </div>
-        <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.16em] text-ink/40">
-          Title
+        <p className="mt-5 text-[13px] text-ink-muted">Title</p>
+        <p className="mt-0.5 text-[18px] font-semibold tracking-[-0.02em] text-ink">
+          Convex
         </p>
-        <p className="text-[17px] font-medium text-ink">Convex</p>
-        <p className="mt-3 text-[11px] font-medium uppercase tracking-[0.16em] text-ink/40">
-          Description
-        </p>
-        <p className="text-[14px] leading-6 text-ink/75">
+        <p className="mt-3 text-[13px] text-ink-muted">Description</p>
+        <p className="mt-0.5 text-[15px] leading-[1.6] text-ink-soft">
           A backend that keeps every open tab in sync.
         </p>
         <div className="mt-4 flex items-center gap-2">
           {["#102033", "#E7F3FF", "#F7F1E6"].map((color) => (
             <span
               key={color}
-              className="h-7 w-7 rounded-full border border-black/10"
+              className="h-7 w-7 rounded-full border border-line"
               style={{ backgroundColor: color }}
             />
           ))}
-          <span className="ml-1 text-[12px] text-ink/50">brand colors</span>
+          <span className="ml-1 text-[13px] text-ink-muted">Brand colors</span>
         </div>
       </Panel>
     );
@@ -109,8 +100,8 @@ function StepVisual({ step }: { step: number }) {
   if (step === 2) {
     return (
       <Panel>
-        <div className="flex items-center gap-2 text-[13px] font-medium text-ink">
-          <CircleDollarSign className="h-4 w-4 text-iris" /> Hedra estimate
+        <div className="flex items-center gap-2 text-[14px] font-semibold tracking-[-0.01em] text-ink">
+          <CircleDollarSign className="h-4 w-4" /> Hedra estimate
         </div>
         <div className="mt-3 space-y-2">
           {[
@@ -120,30 +111,30 @@ function StepVisual({ step }: { step: number }) {
           ].map(([name, model, price]) => (
             <div
               key={name}
-              className="flex items-center justify-between rounded-[12px] border border-black/[0.06] px-3 py-2.5 text-[13px]"
+              className="flex items-center justify-between rounded-[12px] border border-line bg-surface px-3 py-2.5 text-[13px]"
             >
-              <span className="text-ink/55">
+              <span className="text-ink-muted">
                 <span className="mr-2 font-medium text-ink">{name}</span>
-                {model}
+                <span className="font-mono text-[12px]">{model}</span>
               </span>
-              <span className="font-mono text-[12px] text-ink">{price}</span>
+              <span className="font-mono text-[13px] text-ink">{price}</span>
             </div>
           ))}
         </div>
-        <div className="mt-3 flex items-center justify-between border-t border-dashed border-black/10 pt-3 text-[14px]">
+        <div className="mt-3 flex items-center justify-between border-t border-dashed border-line pt-3 text-[14px]">
           <span className="font-medium text-ink">Three-scene reel</span>
           <span className="font-mono text-ink">$2.294</span>
         </div>
-        <p className="mt-2 flex items-center gap-1.5 text-[12px] text-ink/50">
-          <Check className="h-3.5 w-3.5 text-emerald-600" /> showcase catalog
-          math, priced before anything runs
+        <p className="mt-2 flex items-center gap-1.5 text-[13px] text-ink-muted">
+          <Check className="h-3.5 w-3.5 text-ink" /> Showcase catalog math,
+          priced before anything runs
         </p>
       </Panel>
     );
   }
   return (
-    <div className="w-full max-w-[560px] overflow-hidden rounded-[20px] bg-[#111110] p-1.5 shadow-[0_30px_60px_-30px_rgba(30,30,80,0.6)]">
-      <div className="relative aspect-video overflow-hidden rounded-[14px]">
+    <div className="w-full max-w-[560px]">
+      <div className="relative aspect-video overflow-hidden rounded-[20px] bg-surface shadow-media ring-1 ring-black/[0.06]">
         <AutoVideo
           src="/demo/previews/convex-2.mp4"
           poster="/demo/convex-2.webp"
@@ -151,16 +142,19 @@ function StepVisual({ step }: { step: number }) {
           className="h-full w-full object-cover"
         />
       </div>
-      <div className="flex items-center justify-between px-2 py-2 text-[12px] text-white/70">
+      <div className="flex items-center justify-between px-1 pt-4 text-[13px] text-ink-muted">
         <span className="flex gap-1">
           {[0, 1, 2].map((i) => (
             <span
               key={i}
-              className={`h-1 w-8 rounded-full ${i === 1 ? "bg-white" : "bg-white/25"}`}
+              className={`h-1 w-8 rounded-full ${i === 1 ? "bg-ink" : "bg-line"}`}
             />
           ))}
         </span>
-        scene 02 / 03 · plays in the browser
+        <span>
+          <span className="font-mono text-[12px]">02 / 03</span> · plays in the
+          browser
+        </span>
       </div>
     </div>
   );
@@ -183,25 +177,25 @@ export function HowItWorks() {
   }, [step, cycle, reduced]);
 
   return (
-    <section
-      id="how"
-      className="mx-auto max-w-shell px-4 py-20 sm:px-6 md:py-28"
-    >
-      <Reveal className="mx-auto max-w-3xl text-center">
-        <h2 className="text-balance text-[32px] font-medium leading-[1.15] tracking-[-0.02em] text-ink sm:text-[44px]">
+    <section id="how" className="mx-auto max-w-shell px-6 py-16 md:py-24">
+      <Reveal className="max-w-[720px]">
+        <p className="mb-4 text-[13px] font-medium text-ink-muted">
+          How it works
+        </p>
+        <h2 className="text-balance text-[clamp(34px,4.6vw,56px)] font-medium leading-[1.02] tracking-[-0.045em] text-ink">
           How LaunchCut makes a full reel
         </h2>
-        <p className="mx-auto mt-4 max-w-2xl text-balance text-[17px] leading-7 text-ink/65 sm:text-[19px]">
+        <p className="mt-5 max-w-[600px] text-pretty text-[17px] leading-[1.6] text-ink-soft">
           Paste a URL. LaunchCut reads the page, writes three scenes, prices
           them, and plays the cut.
         </p>
       </Reveal>
 
-      <Reveal className="mt-12 overflow-hidden rounded-[28px] bg-black p-3 text-white sm:p-5 md:mt-14 md:rounded-[32px] lg:p-8">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-12">
-          <ol className="relative py-2 lg:py-6">
+      <Reveal className="mt-12 overflow-hidden rounded-[28px] border border-line bg-surface p-3 sm:p-5 md:mt-14 lg:p-6">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-6">
+          <ol className="relative space-y-1 py-1 lg:py-2">
             <span
-              className="absolute bottom-10 left-[23px] top-10 w-px bg-white/20"
+              className="absolute bottom-12 left-[31px] top-12 w-px bg-line"
               aria-hidden
             />
             {STEPS.map((item, index) => {
@@ -215,37 +209,37 @@ export function HowItWorks() {
                       setCycle((value) => value + 1);
                     }}
                     aria-current={active}
-                    className={`group relative flex w-full items-start gap-5 rounded-[18px] px-3 py-4 text-left transition-colors sm:py-5 ${
-                      active ? "bg-white/[0.1]" : "hover:bg-white/[0.05]"
+                    className={`group relative flex w-full items-start gap-4 rounded-[20px] border px-3 py-4 text-left transition-[background-color,border-color,box-shadow] sm:py-5 ${
+                      active
+                        ? "border-line bg-white shadow-hairline"
+                        : "border-transparent hover:bg-white/60"
                     }`}
                   >
-                    <span className="relative z-10 mt-1 flex h-6 w-6 shrink-0 items-center justify-center">
-                      <span
-                        className={`rounded-full transition-all duration-300 ${active ? "h-6 w-6" : "h-3.5 w-3.5"}`}
-                        style={{
-                          backgroundColor: item.dot,
-                          boxShadow: active
-                            ? `0 0 0 6px ${item.dot}33`
-                            : undefined,
-                        }}
-                      />
+                    <span
+                      className={`relative z-10 flex h-[30px] min-w-[38px] shrink-0 items-center justify-center rounded-full border font-mono text-[12px] transition-colors duration-300 ${
+                        active
+                          ? "border-ink bg-ink text-white"
+                          : "border-line bg-white text-ink-muted"
+                      }`}
+                    >
+                      0{index + 1}
                     </span>
-                    <span className="min-w-0 flex-1">
+                    <span className="min-w-0 flex-1 pt-0.5">
                       <span
-                        className={`block text-[19px] font-medium tracking-[-0.01em] transition-colors sm:text-[21px] ${active ? "text-white" : "text-white/75"}`}
+                        className={`block text-[18px] font-semibold tracking-[-0.02em] transition-colors ${active ? "text-ink" : "text-ink-soft"}`}
                       >
                         {item.title}
                       </span>
                       <span
-                        className={`mt-1.5 block text-[15px] leading-6 transition-colors ${active ? "text-white/75" : "text-white/45"}`}
+                        className={`mt-1.5 block text-[15px] leading-[1.6] transition-colors ${active ? "text-ink-soft" : "text-ink-muted"}`}
                       >
                         {item.copy}
                       </span>
                       {active && !reduced ? (
-                        <span className="mt-3 block h-0.5 overflow-hidden rounded-full bg-white/10">
+                        <span className="mt-3 block h-0.5 overflow-hidden rounded-full bg-line">
                           <span
                             key={`${step}-${cycle}`}
-                            className="block h-full origin-left rounded-full bg-white/70"
+                            className="block h-full origin-left rounded-full bg-ink"
                             style={{
                               animation: `grow ${STEP_MS}ms linear both`,
                             }}
@@ -259,12 +253,12 @@ export function HowItWorks() {
             })}
           </ol>
 
-          <div className="sky-panel relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-[22px] p-5 sm:min-h-[440px] sm:p-10">
+          <div className="relative flex min-h-[340px] items-center justify-center overflow-hidden rounded-[22px] border border-line bg-white px-4 pb-5 pt-16 sm:min-h-[440px] sm:p-10 sm:pt-16">
             <div key={step} className="animate-rise flex w-full justify-center">
               <StepVisual step={step} />
             </div>
-            <span className="absolute left-4 top-4 rounded-full bg-white/75 px-3 py-1 text-[12px] font-medium text-ink/60 backdrop-blur">
-              Step 0{step + 1}
+            <span className="absolute left-4 top-4 rounded-full border border-line bg-white px-3 py-1 text-[13px] text-ink-muted">
+              Step <span className="font-mono text-[12px]">0{step + 1}</span>
             </span>
           </div>
         </div>
