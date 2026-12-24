@@ -9,19 +9,23 @@ type EventRow = {
   source: string;
   kind: string;
   message: string;
+  jobId?: string;
+  assetId?: string;
 };
 
 type SceneRow = {
-  _id: string;
-  index: number;
   title: string;
-  videoUrl?: string;
-  audioUrl?: string;
+  imageJobId?: string;
+  imageAssetId?: string;
+  videoJobId?: string;
+  videoAssetId?: string;
+  audioJobId?: string;
 };
 
 const SOURCE_DOT: Record<string, string> = {
   convex: "bg-ink",
   firecrawl: "bg-ink-soft",
+  hedra: "bg-ink-muted",
 };
 
 export function PartnerDrawer({
@@ -29,13 +33,11 @@ export function PartnerDrawer({
   scenes,
   events,
   isDemo,
-  rendered,
 }: {
   markdown?: string;
   scenes: SceneRow[];
   events: EventRow[];
   isDemo: boolean;
-  rendered: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -78,41 +80,46 @@ export function PartnerDrawer({
               </button>
             </div>
             <p className="mt-4 text-[15px] leading-[1.6] text-ink-soft">
-              Convex keeps this page live with useQuery and builds the
-              storyboard from what Firecrawl read. The preview plays in your
-              browser; the built-in renderer in tools/reels turns the same
-              storyboard into an MP4 with Playwright, ffmpeg and Kokoro TTS.
-              {isDemo ? " This showcase is seeded, so the scrape below is a note, not a live scrape." : ""}
+              Convex keeps this page live with useQuery. Firecrawl reads the
+              URL. Hedra writes the board, prices the jobs, and chains each
+              keyframe into a clip.
+              {isDemo
+                ? " This showcase is seeded, so the ids below are demo ids, not live jobs."
+                : ""}
             </p>
 
             <section className="mt-7 space-y-2.5">
               <h3 className="text-[13px] font-medium text-ink-muted">
-                Render path
+                Hedra chain
               </h3>
               {scenes.map((scene) => (
                 <div
-                  key={scene._id}
+                  key={scene.title}
                   className="rounded-[20px] bg-surface p-4 text-[13px] leading-[1.5]"
                 >
                   <p className="text-[14px] font-semibold tracking-[-0.01em] text-ink">
-                    0{scene.index + 1} · {scene.title}
+                    {scene.title}
                   </p>
                   <dl className="mt-2 grid grid-cols-[88px_1fr] gap-x-2 gap-y-1 font-mono text-[12px] text-ink-muted">
-                    <dt>scene</dt>
+                    <dt>image job</dt>
                     <dd className="truncate text-ink-soft">
-                      {rendered ? "tools/reels/scenes" : "public/reels/storyboard.html"}
+                      {scene.imageJobId ?? "—"}
                     </dd>
-                    <dt>preview</dt>
+                    <dt>image asset</dt>
                     <dd className="truncate text-ink-soft">
-                      {rendered ? "pre-rendered clip" : "browser + speech synthesis"}
+                      {scene.imageAssetId ?? "—"}
                     </dd>
-                    <dt>clip</dt>
+                    <dt>video job</dt>
                     <dd className="truncate text-ink-soft">
-                      {scene.videoUrl ?? "render.mjs project"}
+                      {scene.videoJobId ?? "—"}
                     </dd>
-                    <dt>voice</dt>
+                    <dt>video asset</dt>
                     <dd className="truncate text-ink-soft">
-                      {scene.audioUrl ?? "kokoro-tts at render"}
+                      {scene.videoAssetId ?? "—"}
+                    </dd>
+                    <dt>voice job</dt>
+                    <dd className="truncate text-ink-soft">
+                      {scene.audioJobId ?? "—"}
                     </dd>
                   </dl>
                 </div>
@@ -146,6 +153,16 @@ export function PartnerDrawer({
                     {event.source} · {event.kind}
                   </p>
                   <p className="mt-1">{event.message}</p>
+                  {event.jobId ? (
+                    <p className="mt-1 truncate font-mono text-[12px] text-ink-muted">
+                      job {event.jobId}
+                    </p>
+                  ) : null}
+                  {event.assetId ? (
+                    <p className="truncate font-mono text-[12px] text-ink-muted">
+                      asset {event.assetId}
+                    </p>
+                  ) : null}
                 </div>
               ))}
             </section>

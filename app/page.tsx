@@ -4,11 +4,11 @@ import { useAction, useMutation, useQuery } from "convex/react";
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import {
-  Activity,
   AlertCircle,
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
+  CircleDollarSign,
   Clapperboard,
   Film,
   Github,
@@ -19,6 +19,7 @@ import {
   Pencil,
   Play,
   Radio,
+  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
@@ -32,7 +33,6 @@ import {
 } from "@/components/launch/showcase-data";
 import { LaunchCutMark, SiteHeader } from "@/components/launch/site-header";
 import { Studio } from "@/components/launch/studio";
-import { breadcrumb, traced } from "@/lib/telemetry";
 
 const PRESETS = [
   { label: "convex.dev", url: "https://www.convex.dev" },
@@ -46,19 +46,19 @@ const FEATURES = [
     copy: "Paste a product page or a repo and get three scenes with prompts and a script.",
   },
   {
-    icon: Clapperboard,
-    title: "Built-in renderer",
-    copy: "Render crisp launch reels with Playwright, ffmpeg, and Kokoro TTS — no prepaid video API wallet needed.",
+    icon: CircleDollarSign,
+    title: "Priced upfront",
+    copy: "A Hedra estimate for keyframes, clips and voice before anything runs.",
   },
   {
     icon: Layers,
     title: "Keyframe to motion",
-    copy: "Each scene is an HTML layout animated frame by frame, so the browser preview and the MP4 match.",
+    copy: "Each keyframe asset id chains straight into its video job.",
   },
   {
     icon: Mic,
     title: "Voiceover per scene",
-    copy: "Every scene gets its own spoken line: browser speech in the preview, Kokoro TTS in the MP4.",
+    copy: "Every scene gets its own spoken line, stored beside the clip.",
   },
   {
     icon: Pencil,
@@ -68,43 +68,43 @@ const FEATURES = [
   {
     icon: Film,
     title: "Rerun one scene",
-    copy: "Replay the preview from any scene, or rebuild just that scene from the scrape.",
+    copy: "Regenerate a single scene instead of paying for the whole reel again.",
   },
   {
     icon: Radio,
     title: "Live progress",
-    copy: "Scrape status, storyboard edits and events stream into the studio as they land.",
+    copy: "Job status and events stream into the studio as they land.",
   },
   {
-    icon: Activity,
-    title: "Sentry observability",
-    copy: "Studio errors, Firecrawl scrapes, and render runs stream to Sentry with traces and session replay.",
+    icon: ShieldCheck,
+    title: "Signed webhooks",
+    copy: "Hedra callbacks hit a Convex HTTP action that checks the signature.",
   },
 ];
 
 const PARTNERS = [
   {
     name: "Convex",
-    role: "Database, queries, mutations, actions, and live studio state.",
+    role: "Database, queries, mutations, actions, HTTP webhook and scheduler",
     tag: "Realtime backend",
   },
   {
     name: "Firecrawl",
-    role: "Reads any product URL for markdown, metadata, and brand colors.",
+    role: "Reads the page for markdown, title, description and brand colors",
     tag: "Page scrape",
   },
   {
-    name: "Sentry",
-    role: "Error monitoring, performance spans, and session replay across the studio.",
-    tag: "Observability",
+    name: "Hedra",
+    role: "Storyboard chat, cost estimates, image, video and speech jobs",
+    tag: "Generation",
   },
 ];
 
-const PIPELINE = [
-  { name: "firecrawl-v2", job: "Scrape" },
-  { name: "playwright", job: "Capture" },
-  { name: "ffmpeg", job: "Compositing" },
-  { name: "kokoro-tts", job: "Voiceover" },
+const MODELS = [
+  { name: "glm-5.3", job: "Storyboard" },
+  { name: "gpt-image-2", job: "Keyframes" },
+  { name: "kling-25-turbo", job: "Motion" },
+  { name: "elevenlabs-multilingual-v2", job: "Voiceover" },
 ];
 
 const FAQS = [
@@ -113,24 +113,24 @@ const FAQS = [
     a: "No. Paste a link and the studio opens. There is no login, no credit card and nothing to install.",
   },
   {
-    q: "How are the showcase reels made?",
-    a: "They are pre-rendered sample reels made for this page: HTML motion graphics captured frame by frame with Playwright, encoded with ffmpeg, and voiced by Kokoro TTS running locally from each seeded script. No paid video API was used.",
-  },
-  {
-    q: "What happens when I paste a URL?",
-    a: "Firecrawl reads the page, then Convex builds a three-scene storyboard from it with plain rules, no language model. The studio plays a live preview of those scenes in your browser, voiced by your browser's speech synthesis. The full-quality MP4 comes from the built-in renderer in tools/reels, which you run from the repo.",
+    q: "Are the showcase reels made by Hedra?",
+    a: "No. The two showcase reels are pre-rendered sample reels made for this page: motion graphics rendered frame by frame in a headless browser, with a local text-to-speech voice reading each seeded script. They show what the studio plays. Live projects run the real Firecrawl and Hedra pipeline.",
   },
   {
     q: "What does a reel cost?",
-    a: "Nothing per reel. The preview runs in your browser and the renderer runs on your machine with open-source tools. The only outside service is Firecrawl, for reading the page.",
+    a: "The three-scene showcase estimate is catalog math: about $0.158 for keyframes, $2.10 for clips and $0.036 for voice, roughly $2.29 total. Every live project shows its own Hedra estimate before you run it.",
   },
   {
-    q: "What if the API key isn't configured?",
-    a: "The showcase reels still play, because they are seeded and make zero API calls. If the Firecrawl key is missing, pasting a URL tells you so plainly and builds a storyboard from the URL alone instead of failing silently.",
+    q: "What if the API keys aren't configured?",
+    a: "The showcase reels still play, because they are seeded and make zero API calls. Pasting a live URL tells you plainly which key is missing instead of failing silently.",
+  },
+  {
+    q: "How is a live reel made?",
+    a: "Firecrawl reads the page, Hedra writes a three-scene storyboard, gpt-image-2 paints each keyframe, kling turns the keyframe into motion and ElevenLabs adds the voiceover. Convex keeps every job and event in sync as they finish.",
   },
   {
     q: "Is it open source?",
-    a: "Yes. The code is on GitHub, built for Convex Build Break week 2 with Convex, Firecrawl and Sentry.",
+    a: "Yes. The code is on GitHub, built for Convex Build Break week 2 with Convex, Firecrawl and Hedra.",
   },
 ];
 
@@ -213,7 +213,6 @@ export default function HomePage() {
   const [activeId, setActiveId] = useState<Id<"projects"> | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [reelTab, setReelTab] = useState<"convex" | "heykiki">("convex");
   const studioRef = useRef<HTMLDivElement>(null);
 
@@ -226,19 +225,10 @@ export default function HomePage() {
   async function start(nextUrl: string) {
     setBusy(true);
     setError(null);
-    setNotice(null);
     try {
-      await traced("studio.scrape", "ui.scrape", { url: nextUrl }, async () => {
-        const projectId = await create({ url: nextUrl });
-        setActiveId(projectId);
-        breadcrumb("studio", "project created", { projectId });
-        studioRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-        const result = await prepare({ projectId });
-        if (result?.scrapeError) {
-          breadcrumb("firecrawl", "scrape failed", { projectId, error: result.scrapeError });
-          setNotice(result.scrapeError);
-        }
-      });
+      const projectId = await create({ url: nextUrl });
+      setActiveId(projectId);
+      await prepare({ projectId });
     } catch (err) {
       setError(friendlyError(err, "Could not start that URL."));
     } finally {
@@ -284,7 +274,7 @@ export default function HomePage() {
         {/* hero */}
         <section className="relative px-6 pt-12 text-center md:pt-20">
           <p className="animate-rise mx-auto inline-flex items-center rounded-full border border-line bg-white px-4 py-1.5 text-[13px] text-ink-soft shadow-hairline">
-            Built on Convex, Firecrawl and Sentry · no login
+            Built on Convex, Firecrawl and Hedra · no login
           </p>
 
           <h1 className="animate-rise mx-auto mt-7 max-w-[980px] text-balance text-[clamp(48px,8vw,96px)] font-medium leading-[0.95] tracking-[-0.05em] text-ink">
@@ -295,8 +285,8 @@ export default function HomePage() {
           </h1>
 
           <p className="animate-rise mx-auto mt-6 max-w-[620px] text-balance text-[17px] leading-[1.6] text-ink-soft">
-            LaunchCut reads your product page, writes a three-scene storyboard
-            you can edit, and plays a voiced preview right in the browser.
+            LaunchCut reads your product page, writes a three-scene storyboard,
+            prices it before anything runs, and plays the reel with voiceover.
           </p>
 
           <form
@@ -360,24 +350,6 @@ export default function HomePage() {
               >
                 <AlertCircle className="mt-1 h-4 w-4 shrink-0" />
                 <span>{error}</span>
-              </div>
-            ) : null}
-            {notice ? (
-              <div
-                role="status"
-                className="mt-3 flex items-start gap-2.5 rounded-[12px] border border-line bg-white px-4 py-3 text-[14px] leading-[1.6] text-ink-soft shadow-hairline"
-              >
-                <AlertCircle className="mt-1 h-4 w-4 shrink-0 text-[#b42318]" />
-                <span>
-                  <span className="text-[#b42318]">{notice}</span> LaunchCut
-                  built a storyboard and preview from the URL alone.{" "}
-                  <a
-                    href="#studio"
-                    className="font-medium text-ink underline underline-offset-4"
-                  >
-                    Open it in the studio
-                  </a>
-                </span>
               </div>
             ) : null}
           </form>
@@ -508,7 +480,7 @@ export default function HomePage() {
             <SectionHeading
               eyebrow="The studio, live"
               title="Not a mockup. It's running."
-              copy="Every scene and event below comes straight from Convex. Play a reel with sound, edit a line, open the stack inspector. Paste a link above to preview your own."
+              copy="Every scene, cost and event below comes straight from Convex. Play a reel with sound, edit a prompt, open the stack inspector."
             />
           </div>
           <div ref={studioRef} className="mx-auto mt-12 max-w-shell md:mt-14">
@@ -533,17 +505,6 @@ export default function HomePage() {
                     {demo.title}
                   </button>
                 ))}
-                {activeId && !demos?.some((demo) => demo._id === activeId) ? (
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected
-                    className="btn-primary h-10 px-4 text-[14px]"
-                  >
-                    <Link2 className="h-4 w-4" />
-                    Your link
-                  </button>
-                ) : null}
                 {demos === undefined ? (
                   <span className="inline-flex h-10 items-center gap-2 px-2 text-[14px] text-ink-muted">
                     <Loader2 className="h-4 w-4 animate-spin" /> Loading
@@ -565,7 +526,7 @@ export default function HomePage() {
               <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
                 <span className="min-w-0 truncate font-mono text-[12px] text-ink-muted">
                   launchcut.studio/
-                  {activeDemo ? activeDemo.title.toLowerCase() : "your-link"}
+                  {activeDemo ? activeDemo.title.toLowerCase() : "project"}
                 </span>
                 <span className="inline-flex shrink-0 items-center gap-2 text-[13px] text-ink-muted">
                   <span className="animate-pulse-dot h-1.5 w-1.5 rounded-full bg-focus" />
@@ -624,10 +585,10 @@ export default function HomePage() {
         <section id="stack" className="mx-auto max-w-shell px-6 py-16 md:py-24">
           <SectionHeading
             eyebrow="The partner stack"
-            title="Three partners, one pipeline, no plumbing"
-            copy="Convex runs the backend, Firecrawl reads the page, Sentry watches the studio. The renderer is open source in the repo."
+            title="Three partners, four models, no plumbing"
+            copy="Convex runs the backend, Firecrawl reads the page, Hedra routes the generation jobs."
           />
-          <div className="mt-12 grid w-full grid-cols-1 gap-3 md:mt-14 md:grid-cols-3">
+          <div className="mt-12 grid gap-3 md:mt-14 md:grid-cols-3">
             {PARTNERS.map((partner, index) => (
               <Reveal
                 key={partner.name}
@@ -649,23 +610,23 @@ export default function HomePage() {
               </Reveal>
             ))}
           </div>
-          <div className="mt-3 grid w-full grid-cols-2 gap-3 md:grid-cols-4">
-            {PIPELINE.map((step, index) => (
+          <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {MODELS.map((model, index) => (
               <Reveal
-                key={step.name}
+                key={model.name}
                 delay={index * 60}
                 className="rounded-[20px] border border-line bg-white px-5 py-5"
               >
-                <p className="text-[13px] text-ink-muted">{step.job}</p>
+                <p className="text-[13px] text-ink-muted">{model.job}</p>
                 <p className="mt-1.5 break-words font-mono text-[13px] text-ink sm:text-[14px]">
-                  {step.name}
+                  {model.name}
                 </p>
               </Reveal>
             ))}
           </div>
           <p className="mt-6 text-[13px] text-ink-muted">
-            Frontend on Vercel. Built-in reel renderer powered by Playwright,
-            ffmpeg, and Kokoro TTS — see tools/reels in the repo.
+            Frontend on Vercel. Sample reels rendered with Playwright, ffmpeg
+            and Kokoro TTS — see tools/reels in the repo.
           </p>
         </section>
 
@@ -811,7 +772,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-[13px] text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-            <span>Convex · Firecrawl · Sentry</span>
+            <span>Convex · Firecrawl · Hedra</span>
             <span className="inline-flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5" /> Sample reels are pre-rendered
               and seeded · no API spend

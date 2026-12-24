@@ -24,11 +24,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://launchcut-ashy.vercel.app"),
   title: "LaunchCut — paste a link, get a launch video",
   description:
-    "Paste a product URL or GitHub repo and get an editable three-scene launch storyboard with a voiced preview in the browser, rendered to MP4 by a built-in Playwright, ffmpeg and Kokoro TTS renderer.",
+    "Paste a product URL or GitHub repo and get a three-scene launch video with a storyboard, an upfront cost estimate, and voiceover.",
   openGraph: {
     title: "LaunchCut — paste a link, get a launch video",
     description:
-      "Three scenes with voiceover, previewed in the browser. Built on Convex, Firecrawl and Sentry.",
+      "Three scenes, priced before anything runs, with voiceover. Built on Convex, Firecrawl and Hedra.",
     images: ["/demo/hero-montage.jpg"],
   },
 };

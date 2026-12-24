@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUp, Check, Link2, ListOrdered } from "lucide-react";
+import { ArrowUp, Check, CircleDollarSign, Link2 } from "lucide-react";
 import {
   AutoVideo,
   Reveal,
@@ -20,12 +20,12 @@ const STEPS = [
     copy: "Title, description, markdown and brand colors land in Convex as they arrive.",
   },
   {
-    title: "Convex writes the storyboard",
-    copy: "Three scenes built from the scrape: on-screen text, a motion note and a voiceover line each. Edit any of it.",
+    title: "Hedra writes and prices it",
+    copy: "A three-scene storyboard, an estimate before anything runs, and one job per scene.",
   },
   {
-    title: "Preview it, then render",
-    copy: "The scenes play in the browser with a spoken voice. The built-in renderer turns the same storyboard into an MP4.",
+    title: "Watch the reel land",
+    copy: "Keyframes chain into clips, voiceover joins them, and the reel plays in the browser.",
   },
 ];
 
@@ -101,29 +101,33 @@ function StepVisual({ step }: { step: number }) {
     return (
       <Panel>
         <div className="flex items-center gap-2 text-[14px] font-semibold tracking-[-0.01em] text-ink">
-          <ListOrdered className="h-4 w-4" /> Storyboard
+          <CircleDollarSign className="h-4 w-4" /> Hedra estimate
         </div>
         <div className="mt-3 space-y-2">
           {[
-            ["01", "Hook", "Meet Convex, the reactive database for app developers."],
-            ["02", "Product in action", "Realtime by default. Everything is TypeScript."],
-            ["03", "CTA", "Convex. Try it today at convex.dev."],
-          ].map(([n, name, line]) => (
+            ["3 keyframes", "gpt-image-2", "$0.158"],
+            ["3 clips", "kling-25-turbo", "$2.100"],
+            ["3 voiceovers", "elevenlabs", "$0.036"],
+          ].map(([name, model, price]) => (
             <div
-              key={n}
-              className="rounded-[12px] border border-line bg-surface px-3 py-2.5 text-[13px]"
+              key={name}
+              className="flex items-center justify-between rounded-[12px] border border-line bg-surface px-3 py-2.5 text-[13px]"
             >
-              <span className="flex items-center gap-2">
-                <span className="font-mono text-[12px] text-ink-muted">{n}</span>
-                <span className="font-medium text-ink">{name}</span>
+              <span className="text-ink-muted">
+                <span className="mr-2 font-medium text-ink">{name}</span>
+                <span className="font-mono text-[12px]">{model}</span>
               </span>
-              <span className="mt-1 block text-ink-soft">&ldquo;{line}&rdquo;</span>
+              <span className="font-mono text-[13px] text-ink">{price}</span>
             </div>
           ))}
         </div>
-        <p className="mt-3 flex items-center gap-1.5 text-[13px] text-ink-muted">
-          <Check className="h-3.5 w-3.5 text-ink" /> Built by rules from the
-          scrape, no language model or API key
+        <div className="mt-3 flex items-center justify-between border-t border-dashed border-line pt-3 text-[14px]">
+          <span className="font-medium text-ink">Three-scene reel</span>
+          <span className="font-mono text-ink">$2.294</span>
+        </div>
+        <p className="mt-2 flex items-center gap-1.5 text-[13px] text-ink-muted">
+          <Check className="h-3.5 w-3.5 text-ink" /> Showcase catalog math,
+          priced before anything runs
         </p>
       </Panel>
     );
@@ -182,8 +186,8 @@ export function HowItWorks() {
           How LaunchCut makes a full reel
         </h2>
         <p className="mt-5 max-w-[600px] text-pretty text-[17px] leading-[1.6] text-ink-soft">
-          Paste a URL. LaunchCut reads the page, writes three scenes, and
-          plays a voiced preview of the cut.
+          Paste a URL. LaunchCut reads the page, writes three scenes, prices
+          them, and plays the cut.
         </p>
       </Reveal>
 
