@@ -50,98 +50,139 @@ export function LaunchCutMark({
   );
 }
 
+const SHRINK_AT = 40;
+
 export function SiteHeader({ compact = false }: { compact?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setScrolled(window.scrollY > SHRINK_AT);
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const state = scrolled || open ? "true" : "false";
+
   return (
-    <header
-      className={`sticky top-0 z-50 h-[var(--header-h)] transition-[background-color,box-shadow,backdrop-filter] duration-300 ${
-        scrolled || open
-          ? "bg-[#f9f7f1]/85 shadow-[0_1px_0_rgba(42,41,35,0.07)] backdrop-blur-xl"
-          : "bg-transparent"
-      }`}
-    >
-      <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6">
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 rounded-lg text-[19px] font-semibold tracking-[-0.02em] text-ink"
+    <header className="pointer-events-none sticky top-0 z-50 h-[var(--header-h)]">
+      <div
+        aria-hidden
+        data-scrolled={state}
+        className="nav-edge absolute inset-x-0 top-0 h-24"
+      />
+      <div className="relative px-3 pt-3 sm:px-4">
+        <div
+          data-scrolled={scrolled ? "true" : "false"}
+          className="nav-shell pointer-events-auto mx-auto"
         >
-          <LaunchCutMark />
-          LaunchCut
-        </Link>
-
-        {!compact ? (
-          <nav
-            aria-label="Primary"
-            className="hidden items-center gap-1 lg:flex"
+          <div
+            data-scrolled={state}
+            className="nav-glass flex h-14 items-center gap-2 rounded-full pl-3 pr-2 sm:pl-5"
           >
-            {LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="rounded-full px-3.5 py-2 text-[15px] text-ink/80 transition-colors hover:bg-black/[0.04] hover:text-ink"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
-
-        <div className="flex items-center gap-2">
-          <a
-            href="https://github.com/MisbahAnsar/LaunchCut"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="LaunchCut source on GitHub"
-            className="hidden h-10 w-10 items-center justify-center rounded-full border border-black/[0.07] bg-white text-ink/80 transition-colors hover:text-ink sm:flex"
-          >
-            <Github className="h-[18px] w-[18px]" />
-          </a>
-          <Link
-            href={compact ? "/" : "/#studio"}
-            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[14px] font-medium text-white transition-[transform,background-color] hover:-translate-y-px hover:bg-black active:translate-y-0 sm:h-11 sm:px-5 sm:text-[15px]"
-          >
-            {compact ? "Back to LaunchCut" : "Open the studio"}
-            <ArrowUpRight className="hidden h-4 w-4 sm:block" />
-          </Link>
-          {!compact ? (
-            <button
-              type="button"
-              aria-label={open ? "Close menu" : "Open menu"}
-              aria-expanded={open}
-              onClick={() => setOpen((value) => !value)}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-ink lg:hidden"
+            <span aria-hidden className="nav-glass-layer nav-glass-blur" />
+            <span aria-hidden className="nav-glass-layer nav-glass-tint" />
+            <span aria-hidden className="nav-glass-layer nav-glass-rim" />
+            <Link
+              href="/"
+              className="flex shrink-0 items-center gap-2.5 rounded-lg text-[17px] font-semibold tracking-[-0.02em] text-ink"
             >
-              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
+              <LaunchCutMark />
+              LaunchCut
+            </Link>
+
+            <div className="ml-auto flex min-w-0 items-center gap-1">
+              {!compact ? (
+                <nav
+                  aria-label="Primary"
+                  className="hidden items-center gap-0.5 lg:flex"
+                >
+                  {LINKS.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className="whitespace-nowrap rounded-full px-3 py-1.5 text-[14.5px] font-medium text-ink/70 transition-colors hover:bg-black/[0.05] hover:text-ink"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </nav>
+              ) : null}
+              <a
+                href="https://github.com/MisbahAnsar/LaunchCut"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LaunchCut source on GitHub"
+                className="ml-1 hidden h-9 w-9 items-center justify-center rounded-full text-ink/70 transition-colors hover:bg-black/[0.05] hover:text-ink sm:flex"
+              >
+                <Github className="h-[18px] w-[18px]" />
+              </a>
+              <Link
+                href={compact ? "/" : "/#studio"}
+                className="ml-1 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-ink px-4 text-[14px] font-medium text-white transition-colors hover:bg-black"
+              >
+                {compact ? "Back to LaunchCut" : "Open the studio"}
+                <ArrowUpRight className="hidden h-4 w-4 sm:block" />
+              </Link>
+              {!compact ? (
+                <button
+                  type="button"
+                  aria-label={open ? "Close menu" : "Open menu"}
+                  aria-expanded={open}
+                  aria-controls="mobile-nav"
+                  onClick={() => setOpen((value) => !value)}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-black/[0.05] lg:hidden"
+                >
+                  {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          {open && !compact ? (
+            <nav
+              id="mobile-nav"
+              aria-label="Mobile"
+              data-solid="true"
+              className="nav-glass mt-2 rounded-[24px] p-2 lg:hidden"
+            >
+              <span aria-hidden className="nav-glass-layer nav-glass-blur" />
+              <span aria-hidden className="nav-glass-layer nav-glass-tint" />
+              <span aria-hidden className="nav-glass-layer nav-glass-rim" />
+              {LINKS.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className="block rounded-2xl px-4 py-3 text-[16px] font-medium text-ink/80 hover:bg-black/[0.05] hover:text-ink"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
           ) : null}
         </div>
       </div>
-      {open && !compact ? (
-        <nav
-          aria-label="Mobile"
-          className="border-t border-black/[0.06] bg-[#f9f7f1]/95 px-4 pb-4 pt-2 backdrop-blur-xl lg:hidden"
-        >
-          {LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setOpen(false)}
-              className="block rounded-xl px-3 py-3 text-[16px] text-ink/85 hover:bg-black/[0.04]"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-      ) : null}
     </header>
   );
 }

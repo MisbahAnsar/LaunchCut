@@ -1,140 +1,127 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><link rel="stylesheet" href="../base.css"><link rel="stylesheet" href="../kiki.css">
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../base.css"><link rel="stylesheet" href="../kit.css"><link rel="stylesheet" href="../kiki.css">
 <style>
-.cam { transform-origin: 0 0; }
-.room { background: radial-gradient(50% 50% at 50% 45%, #fbf6ec 0%, #efe5d3 60%, #e2d5bd 100%); }
-.table { position: absolute; left: -600px; right: -600px; top: 690px; height: 400px; background: linear-gradient(180deg, #e8dcc6, #dccdb2); }
-.wall { position: absolute; inset: 0; background: radial-gradient(60% 50% at 20% 10%, rgba(126,200,240,0.45), rgba(126,200,240,0) 70%), radial-gradient(50% 50% at 90% 90%, rgba(246,201,160,0.6), rgba(246,201,160,0) 70%), #f6f1e7; }
-.doc { position: absolute; left: 150px; top: 96px; width: 668px; height: 470px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.06), 0 30px 60px -30px rgba(80,60,30,0.45); overflow: hidden; }
-.doc .bar { height: 36px; background: #f7f4ee; border-bottom: 1px solid #eee6d8; display: flex; align-items: center; gap: 7px; padding: 0 14px; font-size: 12px; color: #6f6656; }
-.doc .bar i { width: 10px; height: 10px; border-radius: 50%; background: #e2d8c6; display: block; }
-.doc .bar span { margin-left: 12px; font-weight: 600; }
-.doc .content { padding: 30px 46px; }
-.doc h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: #1a1a1a; }
-.doc .ln { height: 10px; border-radius: 5px; background: #ece6db; margin-top: 16px; }
-.doc .tx { margin-top: 18px; font-size: 16px; color: #3a3631; line-height: 1.6; }
-.panel { position: absolute; inset: 0; }
-.tabs { position: absolute; left: 22px; top: 20px; display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: rgba(255,255,255,0.08); }
-.tabs span { position: relative; z-index: 1; padding: 6px 14px; font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,0.55); border-radius: 99px; }
-.tabs .ind { position: absolute; z-index: 0; top: 4px; height: 28px; border-radius: 99px; background: rgba(255,255,255,0.16); }
-.mini { position: absolute; right: 24px; top: 16px; width: 34px; height: 37px; }
-.view { position: absolute; left: 22px; right: 22px; top: 70px; height: 120px; }
-.art { position: absolute; left: 0; top: 0; width: 104px; height: 104px; border-radius: 20px; background: linear-gradient(160deg, #7EC8F0 0%, #b8d9ef 45%, #f6c9a0 100%); overflow: hidden; }
-.art .ghost { width: 44px; height: 48px; left: 30px; top: 34px; }
-.meta { position: absolute; left: 124px; top: 8px; right: 0; }
-.meta b { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
-.meta p { font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 3px; }
-.prog { position: absolute; left: 124px; right: 120px; top: 76px; height: 4px; border-radius: 4px; background: rgba(255,255,255,0.14); }
-.prog i { display: block; height: 100%; border-radius: 4px; background: #fff; }
-.times { position: absolute; left: 124px; right: 120px; top: 88px; display: flex; justify-content: space-between; font-size: 11px; color: rgba(255,255,255,0.45); font-variant-numeric: tabular-nums; }
-.eq { position: absolute; right: 6px; top: 30px; display: flex; gap: 4px; align-items: flex-end; height: 50px; }
-.eq b { width: 6px; border-radius: 3px; background: linear-gradient(180deg, #7EC8F0, #4aa6d8); display: block; }
-.timer { position: absolute; left: 0; top: 0; width: 220px; height: 110px; display: flex; align-items: center; gap: 16px; }
-.timer .big { font-size: 36px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.timer small { display: block; font-size: 12px; color: rgba(255,255,255,0.5); font-weight: 500; letter-spacing: 0; }
-.meet { position: absolute; right: 0; top: 4px; width: 236px; height: 100px; border-radius: 18px; background: #fff; color: #1a1a1a; padding: 14px 16px; }
-.meet .t { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-.meet .t i { width: 8px; height: 8px; border-radius: 50%; background: #5b5bd6; display: block; }
-.meet p { font-size: 12.5px; color: #6b6b6b; margin-top: 4px; }
-.meet .join { position: absolute; right: 14px; bottom: 14px; height: 28px; padding: 0 14px; border-radius: 99px; background: #1a1a1a; color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; }
-.compact { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; }
-.compact .l { display: flex; gap: 3px; align-items: center; height: 16px; }
-.compact .l b { width: 3px; border-radius: 2px; background: #7EC8F0; display: block; }
-.compact .r { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: rgba(255,255,255,0.85); }
-.compact .r em { font-style: normal; color: #a9a9ff; margin-left: 8px; }
-.band { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: linear-gradient(180deg, rgba(246,241,231,0) 0%, rgba(246,241,231,0.92) 55%, #f6f1e7 100%); }
-.title { position: absolute; left: 0; right: 0; bottom: 64px; text-align: center; color: #1a1a1a; font-size: 64px; font-weight: 600; letter-spacing: -0.045em; line-height: 1; }
-.title .serif { font-style: italic; font-weight: 400; letter-spacing: -0.01em; font-size: 72px; color: #2b8fc7; }
-.title { font-size: 76px; } .title .serif { font-size: 86px; }
+.album { width: 230px; height: 230px; border-radius: 34px; background: linear-gradient(135deg, #ffb37a, #ff6f91 55%, #7b6cff); box-shadow: 0 40px 70px -30px rgba(120,60,140,0.6); }
+.eqb { display: flex; gap: 9px; align-items: flex-end; height: 90px; }
+.eqb b { width: 14px; border-radius: 7px; background: #4fb3ea; display: block; }
+.label { font: 600 15px "JetBrains Mono"; letter-spacing: 0.14em; text-transform: uppercase; color: #6b6a66; }
+.event { position: absolute; width: 640px; border-radius: 30px; background: #fff; padding: 34px 38px; box-shadow: 0 2px 0 rgba(0,0,0,0.04), 0 50px 80px -40px rgba(0,0,0,0.5); }
+.av { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #fff; margin-left: -12px; }
+.skypill { display: inline-flex; align-items: center; height: 48px; padding: 0 20px; border-radius: 99px; background: #4fb3ea; color: #fff; font: 650 22px "Inter"; }
+.flow { zoom: 1.55; position: absolute; left: 0; right: 0; top: 150px; display: flex; justify-content: center; align-items: center; gap: 0; }
+.flow .dash { width: 90px; height: 3px; background: repeating-linear-gradient(90deg, #cfcdc6 0 8px, transparent 8px 16px); }
+.flow .col { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.flow .col span { font: 600 18px "Inter"; color: #333; }
+.chk { width: 22px; height: 22px; border-radius: 6px; background: #22c55e; color: #fff; font: 700 13px Inter; display: flex; align-items: center; justify-content: center; }
+.trio { display: flex; align-items: center; gap: 40px; font-size: 200px; color: #fff; }
 </style></head>
 <body>
-<div class="stage">
-  <div class="cam" id="cam">
-    <div class="room"></div><div class="table"></div>
-    <div class="laptop">
-      <div class="lid"><div class="scr">
-        <div class="wall"></div>
-        <div class="doc" id="doc"><div class="bar"><i></i><i></i><i></i><span>Launch notes</span></div><div class="content"><h2>Friday launch</h2><div class="tx" id="dtx"></div><div class="ln" style="width: 92%"></div><div class="ln" style="width: 78%"></div><div class="ln" style="width: 85%"></div><div class="ln" style="width: 60%"></div></div></div>
-        <div class="menubar light"><div class="l"><b>●</b><b>Notes</b><span>File</span><span>Edit</span><span>Format</span><span>View</span></div><div class="r"><span>◔</span><span>Wed 10:25 AM</span></div></div>
-        <div class="island" id="island">
-          <div class="panel" id="full">
-            <div class="tabs"><span class="ind" id="ind"></span><span id="tab1">Music</span><span id="tab2">Today</span></div>
-            <div class="mini ghost" id="mg"></div>
-            <div class="view" id="music"><div class="art"><div class="ghost" id="ag"></div></div><div class="meta"><b>Golden Hour</b><p>Kiki radio · lo-fi for focus</p></div><div class="prog"><i id="pr"></i></div><div class="times"><span id="tc">1:12</span><span>3:40</span></div><div class="eq" id="eq"></div></div>
-            <div class="view" id="today"><div class="timer"><svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" stroke="rgba(255,255,255,0.12)" stroke-width="7" fill="none"/><circle id="ring" cx="46" cy="46" r="40" stroke="#f2a541" stroke-width="7" fill="none" stroke-linecap="round" transform="rotate(-90 46 46)" stroke-dasharray="251.3"/></svg><div class="big" id="tm">24:59<small>focus timer</small></div></div>
-              <div class="meet" id="meet"><div class="t"><i></i>Design sync</div><p>in 5 minutes · room 2</p><span class="join">Join</span></div></div>
-          </div>
-          <div class="compact" id="compact"><span class="l" id="ceq"><b></b><b></b><b></b><b></b></span><span class="r" id="cr">24:51<em>sync in 5m</em></span></div>
-        </div>
-      </div></div>
-      <div class="base"></div>
-    </div>
+<div class="stage"><div class="cam" id="cam">
+  <div class="shot blackbg" id="q0"><div class="isl" id="isl0" style="top:200px;border-radius:60px"><div class="ghost" id="gh0" style="left:28px;top:50%;width:80px;height:88px;margin-top:-44px"></div><div class="abs" id="hi0" style="left:130px;top:50%;transform:translateY(-50%);font:600 34px Inter;white-space:nowrap">good morning<div style="font:500 22px Inter;color:rgba(255,255,255,0.55)">3 things today</div></div></div></div>
+
+  <div class="shot paper" id="q1"><div class="gobo"></div><div class="abs bigtype" id="w1" style="left:100px;top:250px;font-size:200px;color:#111">Music,</div>
+    <div class="abs" id="alb" style="left:820px;top:150px"><div class="album"></div><div class="eqb" id="eq" style="margin-top:28px;margin-left:30px"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div></div>
+
+  <div class="shot blackbg" id="q2"><canvas class="full" id="tm"></canvas><div class="abs" id="w2" style="left:0;right:0;bottom:90px;text-align:center;font:500 34px 'JetBrains Mono';color:#7ec8f0;letter-spacing:0.04em">timer,</div></div>
+
+  <div class="shot paper" id="q3"><div class="gobo"></div>
+    <div class="abs bigtype" style="left:80px;top:60px;font-size:104px;color:#111;display:flex;gap:26px"><span id="w3a">the</span><span id="w3b">meeting</span></div>
+    <div class="event" id="ev" style="left:250px;top:215px;zoom:1.3"><div class="label">Calendar · next up</div><div style="font:700 50px Inter;letter-spacing:-0.035em;margin-top:12px;color:#111">Design sync</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:26px"><div style="display:flex;padding-left:12px"><div class="av" style="background:#ffc9a8"></div><div class="av" style="background:#b8e0f7"></div><div class="av" style="background:#d9c8ff"></div></div><span class="skypill" id="in5">in 5 minutes</span></div></div>
   </div>
-  <div class="band" id="band"></div><div class="title" id="title">Already <span class="serif">there.</span></div>
-  <div class="fade" id="fade" style="background:#f6f1e7"></div>
+
+  <div class="shot paper" id="q4"><div class="gobo"></div><div class="abs label" style="left:0;right:0;top:100px;text-align:center;font-size:20px">one glance · three things</div>
+    <div class="flow" id="flow">
+      <div class="col"><div class="node" id="n1">♪</div><span>Music</span><div class="chk" id="c1">✓</div></div><div class="dash"></div>
+      <div class="col"><div class="node" id="n2">◷</div><span>Timer</span><div class="chk" id="c2">✓</div></div><div class="dash"></div>
+      <div class="col"><div class="node" id="n3">▣</div><span>Meeting</span><div class="chk" id="c3">✓</div></div><div class="dash"></div>
+      <div class="col"><div class="node" id="n4" style="background:#111;border-color:#111"><div class="ghost" style="position:relative;width:60px;height:66px"></div></div><span>Kiki</span><div class="chk" id="c4" style="background:#4fb3ea">✓</div></div>
+    </div></div>
+
+  <div class="shot paper" id="q5"><div class="gobo"></div>
+    <div class="abs bigtype" style="left:0;right:0;top:56px;text-align:center;font-size:96px;color:#111;display:flex;gap:24px;justify-content:center"><span id="w5a">already</span><span id="w5b" style="color:#4fb3ea">there.</span></div>
+    <div class="screen" id="scr5" style="left:90px;top:230px;width:1100px;height:660px"><div class="wall2"><div class="mb"><span>  Finder  File  Edit  View</span><span>Wed 9:55</span></div></div>
+      <div class="isl" style="width:640px;height:120px;border-radius:0 0 40px 40px"><div class="ghost" style="left:26px;top:22px;width:64px;height:70px"></div>
+        <div class="abs" style="left:110px;top:26px;display:flex;gap:12px"><span class="chip2" style="background:#1c1c1e;color:#fff;box-shadow:none"><i style="background:#2b3a48;color:#7ec8f0">♪</i>Lo-fi</span><span class="chip2" style="background:#1c1c1e;color:#fff;box-shadow:none"><i style="background:#3d2f20;color:#f2a55a">◷</i>24:31</span><span class="chip2" style="background:#1c1c1e;color:#fff;box-shadow:none"><i style="background:#2a2b48;color:#9a9cff">▣</i>Sync · 5m</span></div></div></div>
+  </div>
+
+  <div class="shot sky" id="q6"><div class="abs bigtype" id="w6a" style="left:0;right:0;top:70px;text-align:center;font-size:84px;color:rgba(255,255,255,0.85)">when you</div>
+    <div class="center" style="top:60px"><div class="trio bigtype"><span id="w6b">glance</span><div class="ghost" id="gh6" style="position:relative;width:170px;height:187px"></div><span id="w6c">up.</span></div></div></div>
+
+  <div class="shot paper" id="q7"><div class="gobo" id="g7"></div>
+    <div class="screen" id="scr7" style="left:240px;top:150px;width:800px;height:480px"><div class="wall2"><div class="mb" style="font-size:11px;height:26px"><span>  Finder</span><span>Wed 9:55</span></div></div>
+      <div class="isl" id="isl7"><div class="ghost" id="gh7" style="left:14px;top:8px;width:34px;height:37px"></div></div></div>
+    <div class="abs" style="left:150px;right:150px;top:640px;height:26px;border-radius:0 0 22px 22px;background:linear-gradient(180deg,#d7d9de,#9a9da5)" id="base7"></div>
+    <div class="abs label" id="lab7" style="left:0;right:0;top:56px;text-align:center;font-size:18px">heykiki · out of the way until you need it</div>
+  </div>
 </div>
-<script src="../lib.js"></script><script src="../ghost.js"></script>
+<div class="grain"></div><div class="flash" id="flash"></div></div>
+<script src="../lib.js"></script><script src="../kit.js"></script><script src="../ghost.js"></script>
 <script>
-const { p, keys, $, $$, css, cue, wordTime, kinetic, lerp } = R;
-$("#mg").innerHTML = GHOST; $("#ag").innerHTML = GHOST;
-const eq = $("#eq"); for (let i = 0; i < 7; i++) eq.appendChild(document.createElement("b"));
-function cam(fx, fy, s) { css($("#cam"), { transform: `translate3d(${640 - fx * s}px, ${360 - fy * s}px, 0) scale(${s})` }); }
-const pad = (n) => String(n).padStart(2, "0");
-window.__poster = wordTime(0, "meeting") + 0.5;
+const { p, $, $$, css, lerp } = R;
+const { B, w, shots, punch, flash, show, pop, dotMatrix, sfx } = K;
+const D = window.__duration || 6.93;
+const W = { music: w("music"), timer: w("timer"), the: w("the"), meeting: w("meeting"), five: w("five"), minutes: w("minutes"), it: w("it"), already: w("already"), there: w("there"), when: w("when"), you: w("you"), glance: w("glance"), up: w("up") };
+const CUT = [0, 2 * B, 3 * B, 4 * B, 6 * B, 7.5 * B, 9 * B, 11 * B, D];
+const tm = dotMatrix($("#tm"), { text: "24:59", cell: 16, font: "700 300px Inter", color: "#ffffff", seed: 5 });
+const gobo = (el, t, s = 0) => css(el, { transform: `rotate(-16deg) skewX(-10deg) translate(${Math.sin(t * 0.4 + s) * 40}px, ${t * 6}px)` });
+sfx([
+  { t: 0.05, type: "swish" },
+  { t: 0.25, type: "pop" },
+  { t: CUT[1], type: "whoosh" },
+  { t: CUT[2], type: "glitch", gain: 0.6 },
+  { t: CUT[3], type: "swish" },
+  { t: W.five, type: "pop", gain: 0.8 },
+  { t: CUT[4], type: "whoosh" },
+  ...[0, 1, 2, 3].map((i) => ({ t: CUT[4] + 0.12 + i * 0.15, type: "tick" })),
+  { t: CUT[5], type: "swish" },
+  { t: CUT[6], type: "whoosh" },
+  { t: W.up, type: "pop" },
+  { t: CUT[7], type: "swish" },
+]);
+window.__poster = CUT[5] + 0.5;
 window.__seek = (t) => {
-  const c0 = cue(0).start, c1 = cue(1).start;
-  const tTimer = wordTime(0, "timer") - 0.1, tMeet = wordTime(0, "meeting") - 0.1, tGlance = wordTime(1, "glance") - 0.2;
-  const D = window.__duration || 8;
-  css($("#fade"), { opacity: 1 - p(t, 0, 0.4) });
-  // camera: close on island, pull back to the doc, then glance up
-  const back = p(t, c1 - 0.3, c1 + 0.6, "inOutQuint");
-  const up = p(t, tGlance - 0.2, tGlance + 0.8, "inOutQuint");
-  let s = lerp(lerp(keys(t, [[0, 1.8], [c1, 1.7, "inOut"]]), 1.12, back), 1.55, up);
-  let fy = lerp(lerp(150, 380, back), 196, up);
-  s *= 1 + (t > tGlance ? (t - tGlance) * 0.01 : 0);
-  cam(640, fy, s);
-  // island geometry
-  const drop = p(t, c0 - 0.15, c0 + 0.75, (x) => R.ease.spring(x));
-  const collapse = p(t, c1 - 0.35, c1 + 0.25, "inOutQuint");
-  const pop = p(t, tGlance + 0.2, tGlance + 0.9, (x) => R.ease.spring(x));
-  let w = lerp(190, 560, drop), h = lerp(32, 206, drop), r = lerp(16, 40, drop);
-  w = lerp(w, 330, collapse); h = lerp(h, 40, collapse); r = lerp(r, 20, collapse);
-  w = lerp(w, 380, pop); h = lerp(h, 48, pop); r = lerp(r, 24, pop);
-  css($("#island"), { width: w + "px", height: h + "px", borderRadius: `0 0 ${r}px ${r}px`, boxShadow: `0 ${20 * drop}px ${50 * drop}px -20px rgba(0,0,0,${0.5 * (1 - collapse)})` });
-  css($("#full"), { opacity: p(t, c0 + 0.15, c0 + 0.5) * (1 - p(t, c1 - 0.4, c1 - 0.1)) });
-  css($("#compact"), { opacity: p(t, c1, c1 + 0.3) });
-  // tabs
-  const tab = p(t, tTimer, tTimer + 0.45, "inOutQuint");
-  const t1 = $("#tab1"), t2 = $("#tab2");
-  css($("#ind"), { left: `${lerp(t1.offsetLeft, t2.offsetLeft, tab)}px`, width: `${lerp(t1.offsetWidth, t2.offsetWidth, tab)}px` });
-  css(t1, { color: `rgba(255,255,255,${lerp(1, 0.55, tab)})` });
-  css(t2, { color: `rgba(255,255,255,${lerp(0.55, 1, tab)})` });
-  css($("#music"), { opacity: 1 - tab, transform: `translateX(${-tab * 60}px)` });
-  css($("#today"), { opacity: tab, transform: `translateX(${(1 - tab) * 60}px)` });
-  blink($("#mg"), t, [c0 + 1.2, tMeet + 0.6, D - 1]);
-  blink($("#ag"), t, [c0 + 0.9]);
-  css($("#mg"), { transform: `translateY(${Math.sin(t * 2.4) * 2}px)` });
-  // music
-  const breathe = 0.75 + 0.25 * Math.sin(t * 2.2);
-  $$("#eq b").forEach((b, i) => css(b, { height: `${(12 + Math.abs(Math.sin(t * 4.2 + i * 0.9)) * 34) * breathe}px` }));
-  $$("#ceq b").forEach((b, i) => css(b, { height: `${(5 + Math.abs(Math.sin(t * 4.2 + i * 1.1)) * 11) * breathe}px` }));
-  const sec = 72 + t;
-  css($("#pr"), { width: `${(sec / 220) * 100}%` });
-  $("#tc").textContent = `${Math.floor(sec / 60)}:${pad(Math.floor(sec % 60))}`;
-  // timer counts down from 25:00
-  const left = 25 * 60 - 1 - Math.floor(Math.max(0, t - tTimer));
-  $("#tm").firstChild.textContent = `${pad(Math.floor(left / 60))}:${pad(left % 60)}`;
-  $("#ring").setAttribute("stroke-dashoffset", (251.3 * (1 - left / 1800)).toFixed(1));
-  $("#cr").firstChild.textContent = `${pad(Math.floor(left / 60))}:${pad(left % 60)}`;
-  const mk = p(t, tMeet, tMeet + 0.6, "outBack");
-  const glow = Math.max(0, 1 - Math.abs(t - tMeet - 0.5) / 0.8);
-  css($("#meet"), { transform: `scale(${1 + 0.05 * Math.sin(Math.PI * p(t, tMeet, tMeet + 0.6))})`, boxShadow: `0 0 0 ${4 * glow}px rgba(91,91,214,${0.6 * glow})` });
-  // doc typing
-  const line = "Ship the notch build on Friday, then write the changelog.";
-  $("#dtx").innerHTML = line.slice(0, Math.floor(line.length * p(t, c1 + 0.1, D - 0.5, "linear"))) + '<span class="caret" style="background:#2b8fc7"></span>';
-  // title
-  css($("#title"), { opacity: t > tGlance + 0.3 ? 1 : 0 });
-  css($("#band"), { opacity: p(t, tGlance, tGlance + 0.6) });
-  kinetic($("#title"), t, tGlance + 0.35, 0.1, 0.8);
+  css($("#cam"), { transform: `scale(${1 + punch(t, CUT.slice(1, -1), 0.04) + punch(t, [W.five, W.up], 0.03)})` });
+  css($("#flash"), { opacity: flash(t, [CUT[2]], 0.08) * 0.5 });
+  $$(".gobo").forEach((g, i) => gobo(g, t, i));
+  shots(t, [
+    { el: $("#q0"), a: CUT[0], b: CUT[1], fn: (l) => {
+      const o = p(l, 0.1, 0.7, "spring");
+      const wd = lerp(220, 760, o), ht = lerp(64, 170, o);
+      css($("#isl0"), { width: wd + "px", height: ht + "px", left: "50%", top: lerp(0, 270, p(l, 0, 0.4, "outExpo")) + "px", borderRadius: ht / 2 + "px" });
+      css($("#hi0"), { opacity: p(l, 0.45, 0.65) }); css($("#gh0"), { opacity: p(l, 0.25, 0.4) }); blink($("#gh0"), t, [0.85]);
+    } },
+    { el: $("#q1"), a: CUT[1], b: CUT[2], fn: (l) => {
+      show($("#w1"), t, W.music - 0.02, 0.25, 60, "x"); pop($("#alb"), t, CUT[1], 0.4, 0.85);
+      css($("#alb"), { transform: `rotate(${4 - l * 4}deg)` });
+      $$("#eq b").forEach((b, i) => css(b, { height: `${18 + Math.abs(Math.sin(t * 8 + i * 1.1)) * 70}px` }));
+    } },
+    { el: $("#q2"), a: CUT[2], b: CUT[3], fn: (l) => { tm(p(l, 0, 0.3, "linear")); show($("#w2"), t, W.timer - 0.02, 0.2, 16); } },
+    { el: $("#q3"), a: CUT[3], b: CUT[4], fn: (l) => {
+      show($("#w3a"), t, W.the - 0.02, 0.22, 40); show($("#w3b"), t, W.meeting - 0.02, 0.22, 40);
+      const k = p(l, 0, 0.45, "outExpo"); css($("#ev"), { transform: `translateY(${(1 - k) * 90}px) rotate(${(1 - k) * 4 - 1.5}deg)` });
+      css($("#in5"), { transform: `scale(${1 + punch(t, [W.five], 0.22, 0.45)})` });
+    } },
+    { el: $("#q4"), a: CUT[4], b: CUT[5], fn: (l) => {
+      [1, 2, 3, 4].forEach((i) => { const a = CUT[4] + 0.12 + (i - 1) * 0.15; $("#n" + i).classList.toggle("on", t >= a); pop($("#n" + i), t, CUT[4] + (i - 1) * 0.05, 0.35, 0.7); pop($("#c" + i), t, a, 0.3, 0.3); });
+    } },
+    { el: $("#q5"), a: CUT[5], b: CUT[6], fn: (l) => {
+      show($("#w5a"), t, W.already - 0.02, 0.22, 40); show($("#w5b"), t, W.there - 0.02, 0.22, 40);
+      css($("#scr5"), { transform: `translateY(${lerp(50, 0, p(l, 0, 0.4, "outExpo"))}px) scale(${1.02 + l * 0.05})` });
+    } },
+    { el: $("#q6"), a: CUT[6], b: CUT[7], fn: (l) => {
+      show($("#w6a"), t, W.when - 0.02, 0.22, -30); show($("#w6b"), t, W.glance - 0.02, 0.22, 60, "x"); show($("#w6c"), t, W.up - 0.02, 0.22, -60, "x");
+      pop($("#gh6"), t, CUT[6], 0.4, 0.6);
+      const up = p(t, W.up - 0.1, W.up + 0.15, "outBack"); look($("#gh6"), 0, -6 * up); css($("#gh6"), { marginTop: -up * 18 + Math.sin(t * 3) * 4 + "px" });
+    } },
+    { el: $("#q7"), a: CUT[7], b: CUT[8], fn: (l) => {
+      const s = lerp(1.25, 1.0, p(l, 0, D - CUT[7], "inOutQuint"));
+      css($("#scr7"), { transform: `scale(${s})`, transformOrigin: "50% 0%" }); css($("#base7"), { transform: `scale(${s})`, transformOrigin: "50% -490px" });
+      const c = p(l, 0.45, 0.85, "inOutQuint");
+      css($("#isl7"), { width: lerp(300, 150, c) + "px", height: lerp(54, 24, c) + "px", borderRadius: `0 0 ${lerp(24, 12, c)}px ${lerp(24, 12, c)}px` });
+      css($("#gh7"), { opacity: 1 - c, transform: `scale(${1 - 0.5 * c})` });
+      show($("#lab7"), t, CUT[7] + 0.5, 0.4, 14);
+    } },
+  ]);
 };
 </script></body></html>

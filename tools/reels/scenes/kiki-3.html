@@ -1,108 +1,124 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><link rel="stylesheet" href="../base.css"><link rel="stylesheet" href="../kiki.css">
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../base.css"><link rel="stylesheet" href="../kit.css"><link rel="stylesheet" href="../kiki.css">
 <style>
-.cam { transform-origin: 0 0; }
-.room { background: linear-gradient(180deg, #f4ede2 0%, #efe4d3 100%); }
-.window { position: absolute; left: -380px; top: -300px; width: 900px; height: 1100px; background: linear-gradient(115deg, rgba(255,247,226,0.0) 30%, rgba(255,247,226,0.75) 50%, rgba(255,247,226,0) 70%); transform: skewX(-18deg); }
-.table { position: absolute; left: -800px; right: -800px; top: 676px; height: 500px; background: repeating-linear-gradient(178deg, rgba(90,55,30,0) 0px, rgba(90,55,30,0) 18px, rgba(90,55,30,0.08) 19px, rgba(90,55,30,0) 22px), linear-gradient(180deg, #b98a5e 0%, #9c6f47 60%, #7d5636 100%); box-shadow: 0 -2px 0 rgba(255,235,205,0.6); }
-.tablelight { position: absolute; left: -200px; top: 676px; width: 900px; height: 300px; background: radial-gradient(50% 40% at 40% 20%, rgba(255,236,200,0.5), rgba(255,236,200,0)); }
-.wall { position: absolute; inset: 0; background: radial-gradient(70% 60% at 80% 100%, rgba(255,214,170,0.55), rgba(255,214,170,0) 70%), linear-gradient(180deg, #d8ecfa 0%, #eef5fa 45%, #fbf1e2 100%); }
-.dock { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); height: 52px; padding: 8px 10px; border-radius: 18px; background: rgba(255,255,255,0.45); display: flex; gap: 8px; box-shadow: 0 0 0 1px rgba(255,255,255,0.6) inset; }
-.dock i { width: 36px; height: 36px; border-radius: 10px; display: block; }
-.cal { position: absolute; left: 214px; top: 92px; width: 540px; height: 380px; border-radius: 16px; background: rgba(255,255,255,0.88); box-shadow: 0 0 0 1px rgba(0,0,0,0.05), 0 30px 60px -30px rgba(40,60,90,0.45); overflow: hidden; }
-.cal .bar { height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 14px; border-bottom: 1px solid #eef0f3; font-size: 12px; color: #6b7280; }
-.cal .bar i { width: 10px; height: 10px; border-radius: 50%; background: #dde2e8; display: block; }
-.cal .bar span { margin-left: 10px; font-weight: 600; color: #111; }
-.cal h3 { padding: 18px 22px 6px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: #111; }
-.cal h3 small { font-size: 14px; font-weight: 500; color: #9aa1ab; margin-left: 8px; letter-spacing: 0; }
-.ev { margin: 10px 22px 0; height: 56px; border-radius: 12px; display: flex; align-items: center; gap: 14px; padding: 0 16px; font-size: 15px; font-weight: 600; color: #111; }
-.ev time { font-size: 12.5px; font-weight: 600; color: #6b7280; width: 54px; font-variant-numeric: tabular-nums; }
-.ev em { font-style: normal; margin-left: auto; font-size: 12px; font-weight: 500; color: #6b7280; }
-.cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; z-index: 5; }
-.card { position: absolute; left: 20px; right: 20px; top: 52px; height: 82px; border-radius: 22px; background: rgba(255,255,255,0.1); display: flex; align-items: center; gap: 14px; padding: 0 16px; }
-.card .ic { width: 46px; height: 46px; border-radius: 14px; background: #5b5bd6; display: flex; align-items: center; justify-content: center; }
-.card .tx { flex: 1; }
-.card .tx small { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.5); }
-.card .tx b { font-size: 17px; font-weight: 600; }
-.card .join { height: 34px; padding: 0 16px; border-radius: 99px; background: #fff; color: #111; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-.ihead { position: absolute; left: 22px; right: 22px; top: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.6); }
-.ihead .ghost { position: relative; width: 26px; height: 29px; }
-.end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.veil { position: absolute; inset: 0; background: radial-gradient(60% 60% at 50% 50%, rgba(251,246,238,0.94), rgba(251,246,238,0.8)); }
-.end .ghost { position: relative; width: 120px; height: 132px; filter: drop-shadow(0 24px 30px rgba(43,143,199,0.35)); }
-.end h1 { margin-top: 22px; font-size: 104px; font-weight: 600; letter-spacing: -0.055em; color: #1a1a1a; line-height: 1; }
-.end h1 .serif { font-style: italic; font-weight: 400; letter-spacing: -0.015em; font-size: 116px; color: #2b8fc7; }
-.url { margin-top: 30px; display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 22px; border-radius: 99px; background: #1a1a1a; color: #fff; font-size: 19px; font-weight: 500; box-shadow: 0 24px 40px -20px rgba(0,0,0,0.6); }
-.url i { width: 10px; height: 10px; border-radius: 50%; background: #7EC8F0; display: block; }
-.halo { position: absolute; left: 50%; top: 50%; width: 520px; height: 520px; margin: -400px 0 0 -260px; border-radius: 50%; background: radial-gradient(closest-side, rgba(126,200,240,0.45), rgba(126,200,240,0)); }
+.label { font: 600 15px "JetBrains Mono"; letter-spacing: 0.14em; text-transform: uppercase; color: #6b6a66; }
+.big { font-size: 150px; color: #111; }
+.joinb { display: inline-flex; align-items: center; height: 64px; padding: 0 30px; border-radius: 99px; background: #22c55e; color: #fff; font: 700 26px "Inter"; }
+.wordmark { display: flex; align-items: center; gap: 26px; font-size: 150px; color: #111; }
+.wordmark .ghost { position: relative; width: 150px; height: 165px; }
 </style></head>
 <body>
-<div class="stage">
-  <div class="cam" id="cam">
-    <div class="room"></div><div class="window" id="win"></div><div class="table"></div><div class="tablelight"></div>
-    <div class="laptop">
-      <div class="lid"><div class="scr">
-        <div class="wall"></div>
-        <div class="menubar light"><div class="l"><b>●</b><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span></div><div class="r"><span>◔</span><span>Thu 8:55 AM</span></div></div>
-        <div class="cal"><div class="bar"><i></i><i></i><i></i><span>Calendar</span></div><h3>Thursday <small>3 events</small></h3>
-          <div class="ev" style="background:#eef0ff"><time>9:00</time><span style="width:4px;height:26px;border-radius:2px;background:#5b5bd6"></span>Design sync<em>room 2</em></div>
-          <div class="ev" style="background:#fff4e5"><time>12:30</time><span style="width:4px;height:26px;border-radius:2px;background:#f2a541"></span>Lunch with Ana<em>café</em></div>
-          <div class="ev" style="background:#e9f7ef"><time>16:00</time><span style="width:4px;height:26px;border-radius:2px;background:#18a865"></span>Launch review<em>video call</em></div></div>
-        <div class="dock"><i style="background:linear-gradient(135deg,#7EC8F0,#3b8fd0)"></i><i style="background:linear-gradient(135deg,#ffd27a,#f2a541)"></i><i style="background:linear-gradient(135deg,#b7f0c8,#3fbf75)"></i><i style="background:linear-gradient(135deg,#d8c8ff,#7c5cff)"></i><i style="background:linear-gradient(135deg,#ffc2c2,#ef6a5a)"></i><i style="background:linear-gradient(135deg,#fff,#dfe6ee)"></i></div>
-        <div class="island" id="island">
-          <div id="full"><div class="ihead"><span>Up next</span><span class="ghost" id="hg"></span></div>
-            <div class="card"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="tx"><small>in 5 minutes</small><b>Design sync</b></span><span class="join" id="join">Join</span></div></div>
-        </div>
-      </div></div>
-      <div class="base"></div>
-    </div>
-    <svg class="cursor" id="cursor" viewBox="0 0 26 26"><path d="M4 2 L4 21 L9 16.5 L12.6 24 L16 22.4 L12.5 15 L19.5 15 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+<div class="stage"><div class="cam" id="cam">
+  <div class="shot paper" id="h0"><div class="gobo"></div>
+    <div class="screen" id="scr0" style="left:-60px;top:110px;width:1400px;height:820px"><div class="wall2"><div class="mb" style="font-size:17px;height:44px"><span>  Finder  File  Edit  View  Go</span><span>Wed 10:02</span></div></div>
+      <div class="isl" id="isl0" style="width:260px;height:50px;border-radius:0 0 26px 26px"></div></div>
+    <svg class="cursor" id="cur0" viewBox="0 0 24 24"><path d="M5 3l14 8-6.5 1.6L9 19z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
   </div>
-  <div class="end" id="end"><div class="veil" id="veil"></div><div class="halo"></div><div class="ghost" id="eg"></div><h1 id="dl">Download <span class="serif">HeyKiki.</span></h1><div class="url" id="url"><i></i>heykiki.lol</div></div>
-  <div class="fade" id="fade" style="background:#f4ede2"></div>
+
+  <div class="shot paper" id="h1"><div class="gobo"></div>
+    <div class="abs bigtype" style="left:80px;top:430px;font-size:120px;color:#111;display:flex;gap:28px"><span id="w1a">Hover</span><span id="w1b">the</span><span id="w1c" style="color:#4fb3ea">notch.</span></div>
+    <div class="screen" style="left:240px;top:-40px;width:800px;height:420px;border-radius:0 0 34px 34px"><div class="wall2" style="top:0;border-radius:0 0 22px 22px"><div class="mb" style="top:0"><span>  Finder</span><span>10:02</span></div></div>
+      <div class="isl" id="isl1" style="width:200px;height:40px;border-radius:0 0 20px 20px"></div></div>
+    <svg class="cursor" id="cur1" viewBox="0 0 24 24"><path d="M5 3l14 8-6.5 1.6L9 19z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div class="shot blackbg" id="h2"><div class="isl" id="isl2" style="top:0"><div class="ghost" id="gh2" style="left:40px;top:50%;width:110px;height:121px;margin-top:-60px"></div><div class="abs" id="tx2" style="left:180px;top:50%;transform:translateY(-50%);font:700 54px Inter;letter-spacing:-0.03em;white-space:nowrap">hi, I'm here</div></div>
+    <div class="abs bigtype" id="w2" style="left:0;right:0;bottom:70px;text-align:center;font-size:120px;color:#fff">opens,</div></div>
+
+  <div class="shot blackbg" id="h3"><div class="isl" style="top:90px;width:980px;height:260px;border-radius:70px"><div class="ghost" style="left:50px;top:65px;width:110px;height:121px"></div>
+      <div class="abs" style="left:200px;top:62px"><div style="font:600 20px 'JetBrains Mono';letter-spacing:0.12em;color:rgba(255,255,255,0.55);text-transform:uppercase">Design sync · now</div><div style="font:700 56px Inter;letter-spacing:-0.035em;margin-top:8px">Starting now</div></div>
+      <div class="abs" style="right:56px;top:96px"><span class="joinb" id="join">Join</span></div></div>
+    <svg class="cursor" id="cur3" viewBox="0 0 24 24" style="width:48px;height:48px"><path d="M5 3l14 8-6.5 1.6L9 19z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <div class="abs bigtype" id="w3" style="left:0;right:0;bottom:70px;text-align:center;font-size:120px;color:#fff">helps,</div></div>
+
+  <div class="shot paper" id="h4"><div class="gobo"></div>
+    <div class="screen" style="left:240px;top:-40px;width:800px;height:300px;border-radius:0 0 34px 34px"><div class="wall2" style="top:0;border-radius:0 0 22px 22px"><div class="mb" style="top:0"><span>  Finder</span><span>10:03</span></div></div>
+      <div class="isl" id="isl4"></div></div>
+    <div class="abs bigtype" style="left:0;right:0;top:330px;text-align:center;font-size:118px;color:#111;display:flex;gap:26px;justify-content:center;align-items:center"><span id="w4a">and gets</span><span id="w4b">out of the way.</span></div>
+    <div class="ghost" id="gh4" style="left:1040px;top:500px;width:120px;height:132px"></div>
+  </div>
+
+  <div class="shot paper" id="h5"><div class="gobo" id="g5"></div>
+    <div class="center" style="flex-direction:column;gap:34px" id="end">
+      <div class="badge" id="bd5" style="zoom:1.15"><span class="dot"></span>A tiny ghost for your notch<span class="go">↗</span></div>
+      <div class="wordmark bigtype"><div class="ghost" id="gh5"></div><span id="wm"></span></div>
+      <div style="display:flex;align-items:center;gap:22px"><span class="btn" id="btn5"> Download for Mac <span style="font-size:22px">↗</span></span><span class="label" id="url5" style="font-size:18px">heykiki.lol</span></div>
+    </div>
+  </div>
 </div>
-<script src="../lib.js"></script><script src="../ghost.js"></script>
+<div class="grain"></div><div class="flash" id="flash"></div></div>
+<script src="../lib.js"></script><script src="../kit.js"></script><script src="../ghost.js"></script>
 <script>
-const { p, keys, $, $$, css, cue, wordTime, kinetic, lerp } = R;
-$("#hg").innerHTML = GHOST; $("#eg").innerHTML = GHOST;
-function cam(fx, fy, s) { css($("#cam"), { transform: `translate3d(${640 - fx * s}px, ${360 - fy * s}px, 0) scale(${s})` }); }
-window.__poster = wordTime(1, "helps") + 0.3;
+const { p, $, $$, css, lerp } = R;
+const { B, w, shots, punch, flash, show, pop, type, sfx } = K;
+const D = window.__duration || 8.53;
+const W = { hover: w("hover"), the: w("the"), notch: w("notch"), opens: w("opens"), helps: w("helps"), and: w("and"), gets: w("gets"), out: w("out"), way: w("way"), download: w("download"), heykiki: w("heykiki") };
+const CUT = [0, 2 * B, 4 * B, 5 * B, 6 * B, 8.5 * B, D];
+const gobo = (el, t, s = 0) => css(el, { transform: `rotate(-16deg) skewX(-10deg) translate(${Math.sin(t * 0.4 + s) * 40}px, ${t * 6}px)` });
+const clickAt = W.helps + 0.12;
+sfx([
+  { t: 0.05, type: "swish" },
+  { t: CUT[1], type: "whoosh" },
+  { t: W.notch, type: "tick" },
+  { t: CUT[2], type: "hit", gain: 0.6 },
+  { t: CUT[3], type: "swish" },
+  { t: clickAt, type: "pop" },
+  { t: CUT[4], type: "whoosh" },
+  { t: W.way, type: "swish" },
+  { t: CUT[5], type: "hit", gain: 0.7 },
+  { t: W.download, type: "pop", gain: 0.7 },
+  { t: W.heykiki, type: "ding", gain: 0.9 },
+]);
+window.__poster = W.heykiki + 1.1;
 window.__seek = (t) => {
-  const c0 = cue(0).start, e0 = cue(0).end, c1 = cue(1).start, c2 = cue(2).start;
-  const tOpen = wordTime(1, "opens") - 0.15, tHelp = wordTime(1, "helps") - 0.1, tAway = wordTime(1, "gets out") - 0.05;
-  const D = window.__duration || 8;
-  css($("#fade"), { opacity: 1 - p(t, 0, 0.4) });
-  const back = p(t, c2 - 0.6, c2 + 0.5, "inOutQuint");
-  const s = lerp(keys(t, [[0, 1.55], [c2 - 0.6, 1.8, "inOut"]]), 0.96, back);
-  const fy = lerp(keys(t, [[0, 260], [e0, 200, "inOut"], [c2 - 0.6, 175, "inOut"]]), 380, back);
-  cam(640, fy, s);
-  css($("#win"), { transform: `skewX(-18deg) translateX(${t * 10}px)` });
-  // island open / close
-  const open = p(t, tOpen, tOpen + 0.7, (x) => R.ease.spring(x));
-  const close = p(t, tAway + 0.25, tAway + 0.85, "inOutQuint");
-  const hoverNudge = p(t, e0 - 0.3, e0 + 0.1, "out") * (1 - open);
-  const k = open * (1 - close);
-  const w = 190 + 8 * hoverNudge * (1 - close) + 300 * k, h = 32 + 3 * hoverNudge * (1 - close) + 116 * k, r = 16 + 18 * k;
-  css($("#island"), { width: w + "px", height: h + "px", borderRadius: `0 0 ${r}px ${r}px`, boxShadow: `0 ${24 * k}px ${50 * k}px -20px rgba(0,0,0,0.55)` });
-  css($("#full"), { opacity: p(t, tOpen + 0.2, tOpen + 0.5) * (1 - p(t, tAway + 0.15, tAway + 0.4)) });
-  blink($("#hg"), t, [tOpen + 0.9]);
-  // cursor: glide to the notch, press join, then leave
-  const cx = keys(t, [[0, 820], [c0, 820], [e0, 645, "inOutQuint"], [tHelp - 0.1, 645], [tHelp + 0.35, 792, "inOutQuint"], [tAway, 792], [tAway + 0.8, 960, "inOutQuint"], [D, 990, "inOut"]]);
-  const cy = keys(t, [[0, 500], [c0, 500], [e0, 66, "inOutQuint"], [tHelp - 0.1, 66], [tHelp + 0.35, 152, "inOutQuint"], [tAway, 152], [tAway + 0.8, 470, "inOutQuint"], [D, 520, "inOut"]]);
-  const pressing = t > tHelp + 0.4 && t < tHelp + 0.58;
-  css($("#cursor"), { transform: `translate3d(${cx}px, ${cy}px, 0) scale(${pressing ? 0.85 : 1})`, opacity: 1 - back });
-  const joined = t > tHelp + 0.5;
-  $("#join").innerHTML = joined ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#11804b" stroke-width="3.6" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg>Joining' : "Join";
-  css($("#join"), { transform: `scale(${pressing ? 0.92 : 1})`, boxShadow: t > tHelp + 0.2 && t < tAway + 0.3 ? "0 0 0 4px rgba(255,255,255,0.25)" : "none" });
-  // end card
-  const ek = p(t, c2 + 0.15, c2 + 0.75, "out");
-  css($("#end"), { opacity: ek });
-  css($("#veil"), { opacity: ek });
-  const gk = p(t, c2 + 0.2, c2 + 0.9, "outBack");
-  css($("#eg"), { transform: `translateY(${(1 - gk) * 40 + Math.sin(t * 2.2) * 5}px) scale(${0.7 + 0.3 * gk})` });
-  blink($("#eg"), t, [D - 0.7]);
-  kinetic($("#dl"), t, c2 + 0.3, 0.12, 0.8);
-  const uk = p(t, c2 + 0.65, c2 + 1.2, "outBack");
-  css($("#url"), { opacity: p(t, c2 + 0.65, c2 + 0.95), transform: `translateY(${(1 - uk) * 20}px) scale(${0.92 + 0.08 * uk})` });
+  css($("#cam"), { transform: `scale(${1 + punch(t, CUT.slice(1, -1), 0.04) + punch(t, [W.opens, W.heykiki], 0.03)})` });
+  css($("#flash"), { opacity: flash(t, [CUT[2]], 0.08) * 0.5 });
+  $$(".gobo").forEach((g, i) => gobo(g, t, i));
+  shots(t, [
+    { el: $("#h0"), a: CUT[0], b: CUT[1], fn: (l) => {
+      const k = p(l, 0, 1.0, "inOutQuint");
+      css($("#cur0"), { left: lerp(1050, 690, k) + "px", top: lerp(620, 150, k) + "px", width: "44px", height: "44px" });
+      css($("#scr0"), { transform: `scale(${1 + l * 0.04})` });
+    } },
+    { el: $("#h1"), a: CUT[1], b: CUT[2], fn: (l) => {
+      show($("#w1a"), t, W.hover - 0.02, 0.24, 50); show($("#w1b"), t, W.the - 0.02, 0.24, 50); show($("#w1c"), t, W.notch - 0.02, 0.24, 50);
+      const k = p(l, 0, 0.5, "outExpo");
+      css($("#cur1"), { left: lerp(760, 652, k) + "px", top: lerp(160, 18, k) + "px", width: "40px", height: "40px" });
+      const g = p(t, W.notch, W.notch + 0.25);
+      css($("#isl1"), { boxShadow: `0 0 0 ${6 * g}px rgba(79,179,234,${0.9 * g}), 0 0 ${50 * g}px rgba(79,179,234,${0.7 * g})`, width: 200 + 16 * g + "px", height: 40 + 6 * g + "px" });
+    } },
+    { el: $("#h2"), a: CUT[2], b: CUT[3], fn: (l) => {
+      const o = p(t, W.opens - 0.1, W.opens + 0.45, "spring");
+      const wd = lerp(260, 980, o), ht = lerp(54, 250, o);
+      css($("#isl2"), { width: wd + "px", height: ht + "px", left: "50%", top: lerp(0, 90, o) + "px", borderRadius: `${lerp(0, 70, o)}px ${lerp(0, 70, o)}px ${ht / 2}px ${ht / 2}px` });
+      css($("#gh2"), { opacity: p(o, 0.5, 0.8) }); css($("#tx2"), { opacity: p(o, 0.6, 0.9) });
+      pop($("#w2"), t, W.opens, 0.35, 0.7);
+    } },
+    { el: $("#h3"), a: CUT[3], b: CUT[4], fn: (l) => {
+      const k = p(t, CUT[3], clickAt, "inOutQuint");
+      css($("#cur3"), { left: lerp(1150, 1080, k) + "px", top: lerp(560, 235, k) + "px" });
+      const pr = t > clickAt && t < clickAt + 0.12 ? 0.92 : 1;
+      css($("#join"), { transform: `scale(${pr})`, background: t > clickAt ? "#16a34a" : "#22c55e" });
+      if (t > clickAt) $("#join").textContent = "Joined ✓";
+      else $("#join").textContent = "Join";
+      pop($("#w3"), t, W.helps, 0.35, 0.7);
+    } },
+    { el: $("#h4"), a: CUT[4], b: CUT[5], fn: (l) => {
+      const c = p(t, W.gets - 0.1, W.gets + 0.4, "inOutQuint");
+      css($("#isl4"), { width: lerp(700, 200, c) + "px", height: lerp(180, 40, c) + "px", borderRadius: `0 0 ${lerp(50, 20, c)}px ${lerp(50, 20, c)}px` });
+      show($("#w4a"), t, W.and - 0.02, 0.24, 50); show($("#w4b"), t, W.out - 0.02, 0.24, 50);
+      const g = p(t, W.way, W.way + 0.4, "in");
+      css($("#gh4"), { transform: `translateX(${g * 400}px) rotate(${g * 18}deg)`, opacity: 1 - p(t, W.way + 0.25, W.way + 0.4) });
+      blink($("#gh4"), t, [CUT[4] + 0.3]);
+    } },
+    { el: $("#h5"), a: CUT[5], b: CUT[6], fn: (l) => {
+      pop($("#gh5"), t, CUT[5] + 0.02, 0.45, 0.4); blink($("#gh5"), t, [W.heykiki + 0.7, D - 0.6]);
+      css($("#gh5"), { marginTop: Math.sin(t * 2.4) * 6 + "px" });
+      type($("#wm"), "heykiki", t, W.heykiki - 0.05, 26);
+      show($("#bd5"), t, CUT[5] + 0.1, 0.4, -20);
+      pop($("#btn5"), t, W.download, 0.4, 0.7); show($("#url5"), t, W.heykiki + 0.5, 0.4, 10);
+      css($("#end"), { transform: `scale(${1 + l * 0.025})` });
+    } },
+  ]);
 };
 </script></body></html>

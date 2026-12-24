@@ -36,6 +36,43 @@ async function heroCheck(page, tag) {
   log(`${tag}.hero`, { t0: +a.t.toFixed(2), t1: +b.t.toFixed(2), advancing: b.t > a.t || b.t < a.t - 5, paused: b.paused, readyState: a.ready, videoWidth: a.w, muted: a.muted, meanLuma: b.luma });
 }
 
+async function navCheck(page, tag) {
+  const shell = page.locator(".nav-shell");
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(900);
+  const vw = page.viewportSize().width;
+  const top = await shell.evaluate((el) => ({ width: el.getBoundingClientRect().width, scrolled: el.dataset.scrolled }));
+  await page.screenshot({ path: path.join(OUT, `${tag}-nav-top.png`), clip: { x: 0, y: 0, width: vw, height: 120 } });
+  const samples = await shell.evaluate(
+    (el) =>
+      new Promise((done) => {
+        const out = [];
+        const t0 = performance.now();
+        window.scrollTo({ top: 600, behavior: "instant" });
+        const step = () => {
+          const t = performance.now() - t0;
+          out.push([Math.round(t), Math.round(el.getBoundingClientRect().width)]);
+          if (t < 900) requestAnimationFrame(step);
+          else done(out);
+        };
+        requestAnimationFrame(step);
+      }),
+  );
+  await page.waitForTimeout(300);
+  const scrolled = await shell.evaluate((el) => ({ width: el.getBoundingClientRect().width, scrolled: el.dataset.scrolled }));
+  await page.screenshot({ path: path.join(OUT, `${tag}-nav-scrolled.png`), clip: { x: 0, y: 0, width: vw, height: 120 } });
+  const anchor = await page.evaluate(async () => {
+    document.querySelector('a[href="/#faq"]')?.click();
+    await new Promise((r) => setTimeout(r, 1500));
+    const target = document.getElementById("faq").getBoundingClientRect().top;
+    const bar = document.querySelector(".nav-glass").getBoundingClientRect().bottom;
+    return { faqTop: Math.round(target), navBottom: Math.round(bar), clear: target >= bar };
+  });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(600);
+  log(`${tag}.nav`, { top, scrolled, mid: samples.filter((_, i) => i % 6 === 0), anchor });
+}
+
 async function stripCheck(page, tag) {
   await page.locator('section[aria-label="Sample reel scenes"]').scrollIntoViewIfNeeded();
   await page.waitForTimeout(2500);
@@ -104,6 +141,7 @@ for (const [w, h, tag] of [[1440, 900, "desktop"], [390, 844, "mobile"]]) {
   await page.goto(BASE, { waitUntil: "load" });
   await page.waitForTimeout(1000);
   await page.screenshot({ path: path.join(OUT, `${tag}-fold.jpg`), type: "jpeg", quality: 80 });
+  await navCheck(page, tag);
   await heroCheck(page, tag);
   if (tag === "desktop") {
     const hero = page.locator('video[src*="hero-montage"]');

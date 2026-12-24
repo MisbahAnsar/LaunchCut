@@ -1,13 +1,15 @@
 // Renders LaunchCut's pre-rendered sample reels.
 // Each scene is an HTML page in ./scenes driven by window.__seek(t). Playwright's
-// headless Chromium captures every frame at 30fps, ffmpeg encodes h264 + AAC, and
-// Kokoro-82M (tts.py) speaks the seeded voiceover script verbatim.
+// headless Chromium captures every frame at 60fps, ffmpeg encodes h264 + AAC,
+// Kokoro-82M (tts.py) speaks the seeded voiceover script verbatim, words.py aligns
+// each word for kinetic type, and music.py synthesizes an original 112.5 BPM bed
+// plus sound design on the cut points each scene exports in window.__sfx.
 //
 //   node tools/reels/render.mjs                 # everything
 //   node tools/reels/render.mjs preview convex-1  # contact sheet only
 //   node tools/reels/render.mjs scenes kiki-2     # re-render one scene
 import { chromium } from "playwright";
-import { spawn, execFileSync } from "node:child_process";
+import { spawn, spawnSync, execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,15 +18,13 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 const BUILD = path.join(HERE, ".build");
 const OUT = path.join(ROOT, "public/demo");
-const FPS = 30;
-const LEAD = 0.8;
-const TAIL = 1.7;
+const FPS = 60;
+const BEAT = 60 / 112.5;
+const LEAD = 2 * BEAT;
+const TAIL = { 1: 0.9, 2: 0.9, 3: 2.0 };
 const SCALE = 1.5;
 const VOICES = { convex: "af_bella", kiki: "af_heart" };
-const PADS = {
-  convex: [130.81, 196.0, 246.94, 329.63, 392.0, 493.88],
-  kiki: [174.61, 220.0, 261.63, 329.63, 392.0, 523.25],
-};
+const PY = process.env.REELS_PYTHON || "python3";
 
 fs.mkdirSync(BUILD, { recursive: true });
 fs.mkdirSync(path.join(OUT, "previews"), { recursive: true });
@@ -46,20 +46,29 @@ function seededScenes() {
 
 function timing(id) {
   const raw = JSON.parse(fs.readFileSync(path.join(BUILD, `${id}.cues.json`), "utf8"));
-  const cues = raw.cues.map((c) => ({ ...c, start: +(c.start + LEAD).toFixed(3), end: +(c.end + LEAD).toFixed(3) }));
-  const duration = Math.round((LEAD + raw.duration + TAIL) * FPS) / FPS;
-  return { cues, duration };
+  const shift = (c) => ({ ...c, start: +(c.start + LEAD).toFixed(3), end: +(c.end + LEAD).toFixed(3) });
+  const cues = raw.cues.map(shift);
+  const wordsFile = path.join(BUILD, `${id}.words.json`);
+  const words = fs.existsSync(wordsFile) ? JSON.parse(fs.readFileSync(wordsFile, "utf8")).map(shift) : [];
+  const tail = TAIL[id.split("-")[1]] ?? 1;
+  const beats = Math.ceil((LEAD + raw.duration + tail) / BEAT);
+  const duration = Math.round(beats * BEAT * FPS) / FPS;
+  return { cues, words, duration };
 }
 
 async function openScene(browser, id) {
-  const { cues, duration } = timing(id);
+  const { cues, words, duration } = timing(id);
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: SCALE });
-  await page.addInitScript(({ cues, duration }) => {
+  page.on("pageerror", (e) => console.error(`[${id}]`, e.message));
+  await page.addInitScript(({ cues, words, duration, beat }) => {
     window.__cues = cues;
+    window.__words = words;
     window.__duration = duration;
-  }, { cues, duration });
+    window.__beat = beat;
+  }, { cues, words, duration, beat: BEAT });
   await page.goto("file://" + path.join(HERE, "scenes", `${id}.html`));
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => window.__ready);
   await page.evaluate(() => window.__seek(0));
   await page.waitForTimeout(150);
   return { page, duration, cues };
@@ -71,8 +80,8 @@ async function renderFrames(browser, id) {
   const out = path.join(BUILD, `${id}.silent.mp4`);
   const ff = spawn("ffmpeg", [
     "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-",
-    "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p", "-profile:v", "high",
-    "-tune", "animation", out,
+    "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-profile:v", "high",
+    "-tune", "animation", "-g", String(FPS), out,
   ], { stdio: ["pipe", "inherit", "inherit"] });
   for (let i = 0; i < frames; i++) {
     await page.evaluate((t) => window.__seek(t), i / FPS);
@@ -85,31 +94,65 @@ async function renderFrames(browser, id) {
   console.log(`frames ${id}: ${frames} @ ${FPS}fps -> ${duration}s`);
 }
 
-function pad(id, duration) {
-  const notes = PADS[id.split("-")[0]];
-  const tones = notes
-    .map((f, i) => `${(0.9 - i * 0.09).toFixed(2)}*(sin(2*PI*${f}*t)+0.6*sin(2*PI*${(f * 1.003).toFixed(3)}*t+${i}))`)
-    .join("+");
-  const env = `min(1,t/1.8)*min(1,(${duration}-t)/1.4)*(0.82+0.18*sin(2*PI*0.21*t))`;
-  return `aevalsrc='0.035*(${tones})*${env}':s=48000:d=${duration}`;
+async function exportSfx(browser, id) {
+  const { page } = await openScene(browser, id);
+  const sfx = await page.evaluate(() => window.__sfx || []);
+  await page.close();
+  fs.writeFileSync(path.join(BUILD, `${id}.sfx.json`), JSON.stringify(sfx));
 }
 
-function audio(id) {
+function music() {
+  const reels = {};
+  for (const id of Object.keys(seededScenes())) {
+    const reel = id.split("-")[0];
+    (reels[reel] ||= []).push([id, timing(id).duration]);
+  }
+  run(PY, [path.join(HERE, "music.py"), JSON.stringify(reels)], { stdio: "inherit" });
+}
+
+function premix(id) {
   const { duration } = timing(id);
-  const voice = path.join(BUILD, `${id}.voice.wav`);
-  const mix = path.join(BUILD, `${id}.mix.wav`);
-  const vo = path.join(BUILD, `${id}.vo.wav`);
   const delay = Math.round(LEAD * 1000);
   run("ffmpeg", [
-    "-y", "-loglevel", "error", "-i", voice, "-f", "lavfi", "-i", pad(id, duration),
+    "-y", "-loglevel", "error", "-i", path.join(BUILD, `${id}.voice.wav`), "-i", path.join(BUILD, `${id}.music.wav`),
     "-filter_complex",
-    `[0:a]aresample=48000,highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=5:release=120,adelay=${delay}|${delay},apad,atrim=0:${duration},asplit=2[v1][v2];` +
-      `[1:a]lowpass=f=1600,aecho=0.8:0.7:120|260:0.25|0.18,volume=0.5[bed];` +
-      `[v1][bed]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=9[mix];` +
-      `[v2]loudnorm=I=-16:TP=-1.5:LRA=9[vo]`,
-    "-map", "[mix]", "-ar", "48000", mix, "-map", "[vo]", "-ar", "48000", vo,
+    `[0:a]aresample=48000,highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=120,adelay=${delay}|${delay},apad,atrim=0:${duration},pan=stereo|c0=c0|c1=c0,asplit=3[v1][v2][vk];` +
+      `[1:a]aresample=48000,atrim=0:${duration}[bed];` +
+      `[bed][vk]sidechaincompress=threshold=0.03:ratio=8:attack=10:release=300:makeup=1[duck];` +
+      `[v1]volume=1.6[vv];[vv][duck]amix=inputs=2:normalize=0[mix]`,
+    "-map", "[mix]", "-ar", "48000", path.join(BUILD, `${id}.premix.wav`),
+    "-map", "[v2]", "-ar", "48000", path.join(BUILD, `${id}.vo.wav`),
   ]);
-  run("ffmpeg", ["-y", "-loglevel", "error", "-i", vo, "-c:a", "libmp3lame", "-b:a", "96k", "-ac", "1", path.join(OUT, `${id}.mp3`)]);
+}
+
+function measure(files) {
+  const list = path.join(BUILD, "loud.txt");
+  fs.writeFileSync(list, files.map((f) => `file '${f}'`).join("\n"));
+  const r = spawnSync("ffmpeg", ["-hide_banner", "-f", "concat", "-safe", "0", "-i", list, "-af", "ebur128=framelog=quiet", "-f", "null", "-"]);
+  const m = /I:\s+(-?[\d.]+) LUFS[\s\S]*$/.exec(r.stderr.toString());
+  return m ? Number(m[1]) : -16;
+}
+
+function master(ids) {
+  const reels = {};
+  for (const id of ids) (reels[id.split("-")[0]] ||= []).push(id);
+  for (const group of Object.values(reels)) {
+    const lufs = measure(group.map((id) => path.join(BUILD, `${id}.premix.wav`)));
+    const gain = (-15 - lufs).toFixed(2);
+    for (const id of group) {
+      run("ffmpeg", [
+        "-y", "-loglevel", "error", "-i", path.join(BUILD, `${id}.premix.wav`),
+        "-af", `volume=${gain}dB,alimiter=limit=0.89:attack=3:release=60:level=disabled`,
+        "-ar", "48000", path.join(BUILD, `${id}.mix.wav`),
+      ]);
+      run("ffmpeg", [
+        "-y", "-loglevel", "error", "-i", path.join(BUILD, `${id}.vo.wav`),
+        "-af", "loudnorm=I=-16:TP=-1.5:LRA=9", "-c:a", "libmp3lame", "-b:a", "96k", "-ac", "1", "-ar", "48000",
+        path.join(OUT, `${id}.mp3`),
+      ]);
+    }
+    console.log("master", group.join(","), `${lufs} LUFS -> gain ${gain} dB`);
+  }
 }
 
 function mux(id) {
@@ -158,7 +201,7 @@ async function contactSheet(browser, id, count = 12) {
   const sheet = path.join(BUILD, `sheet-${id}.jpg`);
   run("ffmpeg", [
     "-y", "-loglevel", "error", "-framerate", "1", "-i", path.join(dir, "%02d.jpg"),
-    "-vf", "scale=640:360,tile=3x4:padding=6:color=white", "-frames:v", "1", sheet,
+    "-vf", `scale=480:270,tile=4x${Math.ceil(count / 4)}:padding=4:color=white`, "-frames:v", "1", sheet,
   ]);
   console.log("sheet", sheet, "duration", duration);
 }
@@ -179,40 +222,40 @@ function captions(ids) {
 }
 
 
+// Hero montage: hard cuts on the beat grid, pulled from the strongest moments of
+// each scene ([scene, seconds into the scene, length in beats]).
 const MONTAGE = [
-  ["convex-1", (c) => c[0].start + 0.6],
-  ["kiki-1", (c) => c[0].start - 0.1],
-  ["convex-2", (c) => c[2].start + 0.5],
-  ["kiki-2", (c) => c[0].start + 0.2],
-  ["kiki-3", (c) => c[1].start - 0.2],
-  ["convex-3", (c) => c[2].start + 0.1],
+  ["convex-1", 2.2, 2],
+  ["kiki-1", 1.2, 2],
+  ["convex-1", 2.95, 2],
+  ["convex-2", 1.2, 2],
+  ["kiki-2", 1.1, 2],
+  ["convex-2", 4.4, 2],
+  ["kiki-2", 3.85, 2],
+  ["convex-1", 4.9, 2],
+  ["kiki-2", 4.9, 2],
+  ["convex-3", 2.2, 2],
+  ["kiki-3", 2.2, 2],
+  ["convex-3", 5.4, 2],
 ];
-const SEG = 2.2;
-const XF = 0.45;
 
 function montage() {
   const inputs = [];
   const parts = [];
-  MONTAGE.forEach(([id, at], i) => {
-    const start = at(timing(id).cues);
-    inputs.push("-ss", start.toFixed(3), "-t", String(SEG), "-i", path.join(OUT, `${id}.mp4`));
-    parts.push(`[${i}:v]scale=1280:720:flags=lanczos,fps=30,format=yuv420p,setpts=PTS-STARTPTS[v${i}]`);
+  MONTAGE.forEach(([id, at, beats], i) => {
+    const len = Math.round(beats * BEAT * 30) / 30;
+    inputs.push("-ss", at.toFixed(3), "-t", len.toFixed(3), "-i", path.join(OUT, `${id}.mp4`));
+    parts.push(`[${i}:v]scale=1280:720:flags=lanczos,fps=30,format=yuv420p,trim=duration=${len.toFixed(3)},setpts=PTS-STARTPTS[v${i}]`);
   });
-  let last = "v0";
-  let offset = 0;
-  for (let i = 1; i < MONTAGE.length; i++) {
-    offset += SEG - XF;
-    parts.push(`[${last}][v${i}]xfade=transition=smoothleft:duration=${XF}:offset=${offset.toFixed(3)}[x${i}]`);
-    last = `x${i}`;
-  }
+  parts.push(`${MONTAGE.map((_, i) => `[v${i}]`).join("")}concat=n=${MONTAGE.length}:v=1:a=0[out]`);
   const out = path.join(OUT, "hero-montage.mp4");
   run("ffmpeg", [
-    "-y", "-loglevel", "error", ...inputs, "-filter_complex", parts.join(";"), "-map", `[${last}]`, "-an",
-    "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p", "-profile:v", "high",
+    "-y", "-loglevel", "error", ...inputs, "-filter_complex", parts.join(";"), "-map", "[out]", "-an",
+    "-c:v", "libx264", "-preset", "slow", "-crf", "25", "-pix_fmt", "yuv420p", "-profile:v", "high", "-g", "30",
     "-movflags", "+faststart", out,
   ]);
-  run("ffmpeg", ["-y", "-loglevel", "error", "-ss", "0.6", "-i", out, "-frames:v", "1", "-q:v", "3", path.join(OUT, "hero-montage.jpg")]);
-  run("ffmpeg", ["-y", "-loglevel", "error", "-ss", "0.6", "-i", out, "-frames:v", "1", "-c:v", "libwebp", "-quality", "80", path.join(OUT, "hero-montage.webp")]);
+  run("ffmpeg", ["-y", "-loglevel", "error", "-ss", "0.95", "-i", out, "-frames:v", "1", "-q:v", "3", path.join(OUT, "hero-montage.jpg")]);
+  run("ffmpeg", ["-y", "-loglevel", "error", "-ss", "0.95", "-i", out, "-frames:v", "1", "-c:v", "libwebp", "-quality", "80", path.join(OUT, "hero-montage.webp")]);
   console.log("montage", out);
 }
 
@@ -226,13 +269,17 @@ async function pool(items, size, fn) {
 const [mode = "all", ...only] = process.argv.slice(2);
 const scripts = seededScenes();
 fs.writeFileSync(path.join(BUILD, "scripts.json"), JSON.stringify(scripts, null, 2));
-const ids = mode === "frame" ? [only[0]] : only.length ? only : Object.keys(scripts);
+const all = Object.keys(scripts);
+const ids = mode === "frame" ? [only[0]] : only.length ? only : all;
 const needTts = ids.filter((id) => !fs.existsSync(path.join(BUILD, `${id}.cues.json`)) || mode === "tts" || mode === "all");
-if (needTts.length) run("python3", [path.join(HERE, "tts.py"), ...needTts], { stdio: "inherit" });
+if (needTts.length) {
+  run(PY, [path.join(HERE, "tts.py"), ...needTts], { stdio: "inherit" });
+  run(PY, [path.join(HERE, "words.py"), ...needTts], { stdio: "inherit" });
+}
 
 const browser = await chromium.launch({ args: ["--font-render-hinting=none", "--disable-lcd-text"] });
 if (mode === "preview") {
-  for (const id of ids) await contactSheet(browser, id);
+  for (const id of ids) await contactSheet(browser, id, 24);
 } else if (mode === "frame") {
   const [id, t] = only;
   const { page } = await openScene(browser, id);
@@ -242,19 +289,23 @@ if (mode === "preview") {
 } else {
   if (mode === "all" || mode === "scenes") {
     await pool(ids, 3, (id) => renderFrames(browser, id));
-    for (const id of ids) {
-      audio(id);
-      mux(id);
-    }
   }
-  if (mode === "all" || mode === "scenes" || mode === "stills") {
+  if (mode === "all" || mode === "scenes" || mode === "audio") {
+    for (const id of all) await exportSfx(browser, id);
+    music();
+    const ready = all.filter((id) => fs.existsSync(path.join(BUILD, `${id}.silent.mp4`)));
+    for (const id of ready) premix(id);
+    master(ready);
+    for (const id of ready) mux(id);
+  }
+  if (mode === "all" || mode === "scenes" || mode === "audio" || mode === "stills") {
     fs.mkdirSync(path.join(OUT, "previews"), { recursive: true });
     for (const id of ids) {
       await still(browser, id);
       const { duration } = timing(id);
-      preview(id, 0.5, duration);
+      preview(id, 0.4, duration);
     }
-    captions(Object.keys(scripts));
+    captions(all);
   }
   if (mode === "all" || mode === "montage") montage();
 }

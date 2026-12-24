@@ -3,112 +3,112 @@ export type DemoCue = { start: number; end: number; text: string };
 
 export const DEMO_REELS: Record<string, { duration: number; cues: DemoCue[] }> = {
   "/demo/convex-1.mp4": {
-    "duration": 8.366666666666667,
+    "duration": 7.466666666666667,
     "cues": [
       {
         "text": "Your app and your data stay on the same page.",
-        "start": 0.8,
-        "end": 3.389
+        "start": 1.067,
+        "end": 3.506
       },
       {
         "text": "No refresh.",
-        "start": 3.809,
-        "end": 4.77
+        "start": 3.806,
+        "end": 4.684
       },
       {
         "text": "No waiting for a reload.",
-        "start": 5.19,
-        "end": 6.67
+        "start": 4.984,
+        "end": 6.341
       }
     ]
   },
   "/demo/convex-2.mp4": {
-    "duration": 8.8,
+    "duration": 8,
     "cues": [
       {
         "text": "Write a query.",
-        "start": 0.8,
-        "end": 1.687
+        "start": 1.067,
+        "end": 1.872
       },
       {
         "text": "The screen follows it.",
-        "start": 2.107,
-        "end": 3.337
+        "start": 2.172,
+        "end": 3.295
       },
       {
         "text": "Change the data, and every open tab catches up.",
-        "start": 3.757,
-        "end": 7.09
+        "start": 3.595,
+        "end": 6.708
       }
     ]
   },
   "/demo/convex-3.mp4": {
-    "duration": 7.666666666666667,
+    "duration": 8,
     "cues": [
       {
         "text": "Paste a function and it is live.",
-        "start": 0.8,
-        "end": 2.892
+        "start": 1.067,
+        "end": 3.006
       },
       {
         "text": "That is the whole pitch.",
-        "start": 3.312,
-        "end": 4.513
+        "start": 3.306,
+        "end": 4.388
       },
       {
         "text": "Try Convex.",
-        "start": 4.933,
-        "end": 5.955
+        "start": 4.688,
+        "end": 5.66
       }
     ]
   },
   "/demo/kiki-1.mp4": {
-    "duration": 7.6,
+    "duration": 6.933333333333334,
     "cues": [
       {
         "text": "Meet Kiki.",
-        "start": 0.8,
-        "end": 1.848
+        "start": 1.067,
+        "end": 2.003
       },
       {
         "text": "A tiny ghost that lives in your notch and keeps the day nearby.",
-        "start": 2.268,
-        "end": 5.902
+        "start": 2.303,
+        "end": 5.69
       }
     ]
   },
   "/demo/kiki-2.mp4": {
-    "duration": 7.533333333333333,
+    "duration": 6.933333333333334,
     "cues": [
       {
         "text": "Music, a timer, the meeting in five minutes.",
-        "start": 0.8,
-        "end": 3.595
+        "start": 1.067,
+        "end": 3.671
       },
       {
         "text": "It is already there when you glance up.",
-        "start": 4.015,
-        "end": 5.848
+        "start": 3.971,
+        "end": 5.747
       }
     ]
   },
   "/demo/kiki-3.mp4": {
-    "duration": 8.033333333333333,
+    "duration": 8.533333333333333,
     "cues": [
       {
         "text": "Hover the notch.",
-        "start": 0.8,
-        "end": 1.843
+        "start": 1.067,
+        "end": 1.984
       },
       {
         "text": "It opens, helps, and gets out of the way.",
-        "start": 2.263,
-        "end": 4.606
+        "start": 2.284,
+        "end": 4.508
       },
       {
         "text": "Download HeyKiki.",
-        "start": 5.026,
-        "end": 6.327
+        "start": 4.808,
+        "end": 6.009
       }
     ]
   }

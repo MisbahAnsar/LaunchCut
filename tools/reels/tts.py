@@ -16,8 +16,8 @@ from kokoro_onnx import Kokoro
 
 BUILD = os.path.join(os.path.dirname(__file__), ".build")
 MODEL_DIR = os.environ.get("KOKORO_DIR", os.path.expanduser("~/models"))
-GAP = 0.42
-SPEED = 0.9
+GAP = 0.3
+SPEED = 1.0
 PRONOUNCE = {"HeyKiki": "Hey Kee-kee", "Kiki": "Kee-kee"}
 
 

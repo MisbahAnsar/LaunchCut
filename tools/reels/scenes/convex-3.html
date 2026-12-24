@@ -1,110 +1,115 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><link rel="stylesheet" href="../base.css">
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../base.css"><link rel="stylesheet" href="../kit.css"><link rel="stylesheet" href="../convex.css">
 <style>
-.stage { background: #efeaff; }
-.blob { position: absolute; border-radius: 50%; filter: blur(60px); }
-.card { position: absolute; left: 290px; top: 150px; width: 700px; border-radius: 26px; background: #fff; box-shadow: 0 0 0 1px rgba(60,40,140,0.07), 0 2px 4px rgba(60,40,140,0.04), 0 40px 80px -36px rgba(60,40,140,0.45); overflow: hidden; transform-origin: 50% 50%; }
-.ch { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #f0ecfa; }
-.ch .fn { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: #1d1740; }
-.ch .fn i { width: 28px; height: 28px; border-radius: 9px; background: #f3efff; display: flex; align-items: center; justify-content: center; font-style: normal; color: #6d4cff; font-family: "JetBrains Mono"; font-size: 13px; font-weight: 700; }
-.ch .path { font-size: 12px; color: #8b84a8; }
-.body { position: relative; height: 236px; }
-pre.code { padding: 20px 24px; font-size: 18px; line-height: 1.6; white-space: pre; }
-.ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; color: #9c95b8; font-size: 18px; }
-.key { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 10px; background: #fff; border: 1px solid #e3ddf5; box-shadow: 0 2px 0 #e3ddf5; font-size: 15px; font-weight: 600; color: #3b3366; }
-.sel { position: absolute; left: 18px; right: 18px; top: 16px; bottom: 16px; border-radius: 10px; background: rgba(109,76,255,0.14); }
-.foot { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; background: #faf8ff; border-top: 1px solid #f0ecfa; font-size: 13px; color: #6f6893; }
-.st { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; height: 30px; padding: 0 12px; border-radius: 99px; }
-.st.dep { background: #f1edff; color: #6d4cff; }
-.st.live { background: #e3f6ec; color: #11804b; position: absolute; }
-.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(109,76,255,0.25); border-top-color: #6d4cff; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: #18a865; }
-.stwrap { position: relative; height: 30px; width: 200px; }
-.stwrap > * { position: absolute; left: 0; top: 0; white-space: nowrap; }
-.pitch { position: absolute; left: 0; right: 0; top: 520px; text-align: center; font-size: 60px; font-weight: 600; letter-spacing: -0.04em; color: #1d1740; }
-.pitch .serif { font-style: italic; font-weight: 400; font-size: 68px; letter-spacing: -0.01em; color: #6d4cff; }
-.end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.end h1 { font-size: 132px; font-weight: 600; letter-spacing: -0.055em; color: #1d1740; line-height: 1; }
-.end h1 .serif { font-style: italic; font-weight: 400; letter-spacing: -0.02em; font-size: 146px; }
-.bar { margin-top: 26px; height: 6px; width: 260px; border-radius: 6px; background: linear-gradient(90deg, #f3b01c 0%, #ee342f 50%, #8d2676 100%); transform-origin: 50% 50%; }
-.url { margin-top: 30px; display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 22px; border-radius: 99px; background: #1d1740; color: #fff; font-size: 19px; font-weight: 500; box-shadow: 0 24px 40px -20px rgba(29,23,64,0.7); }
-.rays { position: absolute; left: 50%; top: 50%; width: 1600px; height: 1600px; margin: -800px; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.22) 0deg 4deg, rgba(255,255,255,0) 4deg 18deg); border-radius: 50%; mask-image: radial-gradient(closest-side, #000 20%, transparent 70%); }
+.keys { display: flex; gap: 26px; }
+.keys .keycap { width: 170px; height: 170px; border-radius: 36px; font-size: 76px; font-weight: 500; background: linear-gradient(180deg, #23262f, #14161c); color: #e9ecf5; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 10px 0 #0a0b0f, 0 26px 50px -12px rgba(0,0,0,0.8); }
+.keys .keycap.hot { background: linear-gradient(180deg, #3d63ff, #1b3ae6); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 0 #0d22a0, 0 0 80px rgba(60,100,255,0.55); }
+.fcard { position: absolute; width: 620px; border-radius: 20px; background: #0b0e1c; box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 60px 120px -40px rgba(0,0,40,0.8); overflow: hidden; }
+.fcard .hd { display: flex; align-items: center; justify-content: space-between; height: 54px; padding: 0 20px; border-bottom: 1px solid #1a1f38; font: 600 15px "JetBrains Mono"; color: #c9d1f0; }
+.fcard .code { padding: 22px 24px; font-size: 19px; }
+.status { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 99px; font: 600 13px "Inter"; }
+.status.dep { background: #1d2340; color: #9aa6d6; }
+.status.on { background: #0f3a26; color: #4ade80; }
+.status.on::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34,197,94,0.25); }
+.spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #3b4470; border-top-color: #9aa6d6; }
+.rings i { position: absolute; left: 50%; top: 50%; border-radius: 50%; border: 2px solid rgba(74,222,128,0.8); }
+.endw { display: flex; align-items: center; gap: 26px; color: #fff; }
+.urlpill { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px; border-radius: 99px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); font: 500 19px "JetBrains Mono"; color: #c9d4ff; }
 </style></head>
 <body>
-<div class="stage">
-  <div class="cam" id="cam">
-    <div class="blob" id="bl1" style="left: -120px; top: -160px; width: 620px; height: 520px; background: #d9ccff"></div>
-    <div class="blob" id="bl2" style="right: -140px; bottom: -200px; width: 700px; height: 560px; background: #ffd9ec"></div>
-    <div class="blob" id="bl3" style="left: 520px; top: 380px; width: 420px; height: 300px; background: #cfe6ff; opacity: 0.7"></div>
-    <div class="rays" id="rays"></div>
-    <div class="card" id="card">
-      <div class="ch"><span class="fn"><i>ƒ</i>sendMessage</span><span class="path mono">convex/messages.ts</span></div>
-      <div class="body light"><div class="ph" id="ph">Paste a function <span class="key">⌘</span><span class="key">V</span></div><div class="sel" id="sel"></div><pre class="code mono" id="code"></pre></div>
-      <div class="foot"><span class="stwrap"><span class="st dep" id="dep"><span class="spin" id="spin"></span>deploying…</span><span class="st live" id="live"><span class="dot" id="ldot"></span>live</span></span><span id="hint">mutation · typed end to end</span></div>
-    </div>
-    <div class="pitch" id="pitch">That is the <span class="serif">whole pitch.</span></div>
+<div class="stage"><div class="cam" id="cam">
+  <div class="shot bg-ink" id="d0"><div class="center"><div class="keys"><div class="keycap" id="k1">⌘</div><div class="keycap hot" id="k2">V</div></div></div></div>
+
+  <div class="shot bg-paper dots-bg-dark persp" id="d1">
+    <div class="abs bigtype" style="left:70px;top:64px;font-size:92px;color:#0b1020;display:flex;gap:24px"><span id="w1a">Paste</span><span id="w1b">a</span><span id="w1c" style="color:#2350ff">function</span></div>
+    <div class="fcard" id="fc1" style="left:330px;top:230px"><div class="hd"><span>convex/messages.ts</span><span class="status dep"><span class="spin"></span>pasted</span></div><div class="code" id="code1"></div></div>
+    <div class="tag" id="t1" style="color:#2350ff"></div>
   </div>
-  <div class="end" id="end"><h1 id="tryh">Try <span class="serif">Convex.</span></h1><div class="bar" id="bar"></div><div class="url" id="url">convex.dev <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
-  <div class="fade" id="fade" style="background:#efeaff"></div>
+
+  <div class="shot bg-blue" id="d2"><canvas class="full" id="ringc"></canvas><div class="rings" id="rings"><i></i><i></i><i></i></div>
+    <div class="fcard" id="fc2" style="left:330px;top:150px"><div class="hd"><span>convex/messages.ts</span><span id="st"></span></div><div class="code" id="code2"></div></div>
+    <div class="abs bigtype" style="left:0;right:0;bottom:44px;text-align:center;font-size:72px;color:#fff;display:flex;gap:20px;justify-content:center"><span id="w2a">and it is</span><span id="w2b" style="font-family:'Instrument Serif';font-style:italic;font-weight:400;letter-spacing:-0.01em;font-size:90px">live.</span></div>
+  </div>
+
+  <div class="shot bg-ink" id="d3a"><div class="center bigtype" style="font-size:190px;color:#fff">That is</div></div>
+  <div class="shot" id="d3b" style="background:#fff"><div class="center bigtype" style="font-size:190px;color:#07080c">the whole</div></div>
+  <div class="shot bg-ink" id="d3c"><canvas class="full" id="pitch"></canvas><svg class="full" id="orbit"><ellipse cx="640" cy="360" rx="560" ry="250" fill="none" stroke="rgba(255,255,255,0.25)" stroke-dasharray="3 7"/></svg><div class="tag" id="tp1"></div><div class="tag" id="tp2"></div><div class="tag" id="tp3"></div></div>
+
+  <div class="shot bg-night" id="d4"><div class="full dots-bg" style="opacity:.5"></div><div class="full" style="background:radial-gradient(60% 50% at 50% 115%, rgba(35,80,255,0.55), rgba(35,80,255,0) 70%)"></div>
+    <div class="center" style="flex-direction:column;gap:30px" id="end">
+      <div class="endw"><div class="mark" id="m4" style="width:120px;height:120px"></div><div class="bigtype" style="font-size:128px;display:flex;gap:28px"><span id="e1">Try</span><span id="e2">Convex.</span></div></div>
+      <div class="urlpill" id="url">convex.dev</div>
+    </div>
+  </div>
 </div>
-<script src="../lib.js"></script>
+<div class="grain"></div><div class="flash" id="flash"></div></div>
+<script src="../lib.js"></script><script src="../kit.js"></script><script src="../convex.js"></script>
 <script>
-const { p, keys, $, css, cue, typed, kinetic, lerp } = R;
-const CODE = [
-  ["k", "export const"], ["v", " send "], ["p", "= "], ["f", "mutation"], ["p", "({\n"],
-  ["v", "  args"], ["p", ": { "], ["v", "body"], ["p", ": "], ["v", "v."], ["f", "string"], ["p", "() },\n"],
-  ["v", "  handler"], ["p", ": "], ["k", "async"], ["p", " ("], ["v", "ctx"], ["p", ", { "], ["v", "body"], ["p", " }) => {\n"],
-  ["k", "    await"], ["v", " ctx.db."], ["f", "insert"], ["p", "("], ["s", '"messages"'], ["p", ", { "], ["v", "body"], ["p", " });\n"],
-  ["p", "  },\n});"],
-];
-const html = typed(CODE, 9999);
-window.__poster = cue(0).end + 0.2;
+const { p, $, $$, css, lerp, typed, codeLength } = R;
+const { B, w, shots, punch, flash, show, pop, coords, dotMatrix, dotField, sfx } = K;
+const D = window.__duration || 8;
+const CODE = [["k","export const "],["v","send"],["p"," = "],["f","mutation"],["p","({\n  "],["v","args"],["p",": { "],["v","body"],["p",": "],["v","v"],["p","."],["f","string"],["p","() },\n  "],["v","handler"],["p",": "],["k","async "],["p","("],["v","ctx"],["p",", "],["v","args"],["p",") =>\n    "],["v","ctx"],["p","."],["v","db"],["p","."],["f","insert"],["p","("],["s","\"messages\""],["p",", "],["v","args"],["p","),\n});"]];
+const N = codeLength(CODE);
+$("#code1").innerHTML = typed(CODE, N);
+$("#code2").innerHTML = typed(CODE, N);
+const ringc = dotField($("#ringc"), { mode: "ring", color: "#ffffff", accent: "#4ade80" });
+const pitch = dotMatrix($("#pitch"), { text: "pitch.", cell: 15, font: "800 300px Inter", color: "#ffffff", seed: 9 });
+const W = { paste: w("paste"), a: w("a"), fn: w("function"), and: w("and"), live: w("live"), that: w("that"), whole: w("whole"), pitch: w("pitch"), the: w("the"), try: w("try"), convex: w("convex") };
+const CUT = [0, 2 * B, 4 * B, 6 * B, W.the, W.pitch, 9 * B, D];
+const press = (t, at) => { const d = t - at; return d < 0 ? 0 : d < 0.06 ? d / 0.06 : Math.max(0, 1 - (d - 0.06) / 0.18); };
+sfx([
+  { t: 0.0, type: "hit", gain: 0.6 },
+  { t: 0.55, type: "tick" }, { t: 0.8, type: "tick" },
+  { t: CUT[1], type: "whoosh" },
+  { t: W.paste + 0.05, type: "pop" },
+  { t: CUT[2], type: "swish" },
+  { t: W.live, type: "hit", gain: 0.8 },
+  { t: W.live + 0.02, type: "ding", gain: 0.6 },
+  { t: CUT[3], type: "glitch", gain: 0.6 },
+  { t: CUT[4], type: "glitch", gain: 0.6 },
+  { t: CUT[5], type: "riser", gain: 0.5 },
+  { t: CUT[6], type: "hit" },
+  { t: W.convex, type: "ding", gain: 0.9 },
+]);
+window.__poster = W.convex + 0.9;
 window.__seek = (t) => {
-  const c0 = cue(0).start, e0 = cue(0).end, c1 = cue(1).start, c2 = cue(2).start;
-  const D = window.__duration || 8;
-  const tPaste = c0 + 0.55;
-  const tLive = e0 - 0.1;
-  css($("#fade"), { opacity: 1 - p(t, 0, 0.5) });
-  css($("#bl1"), { transform: `translate3d(${Math.sin(t * 0.5) * 40}px, ${t * 8}px, 0)` });
-  css($("#bl2"), { transform: `translate3d(${-t * 10}px, ${Math.cos(t * 0.6) * 30}px, 0)` });
-  css($("#bl3"), { transform: `translate3d(${Math.sin(t * 0.7) * 50}px, 0, 0)` });
-  css($("#rays"), { transform: `rotate(${t * 4}deg)`, opacity: 0.35 + 0.65 * p(t, c2 - 0.2, c2 + 0.8) });
-  // card intro + paste
-  const ik = p(t, 0.1, 0.9, "outQuint");
-  css($("#ph"), { opacity: t < tPaste ? 1 : 0 });
-  const keyPress = t > tPaste - 0.15 && t < tPaste + 0.02;
-  document.querySelectorAll(".key").forEach((k) => css(k, { transform: keyPress ? "translateY(2px)" : "none", boxShadow: keyPress ? "0 0 0 #e3ddf5" : "0 2px 0 #e3ddf5" }));
-  $("#code").innerHTML = t >= tPaste ? html : "";
-  const pk = p(t, tPaste, tPaste + 0.5, "outQuint");
-  css($("#code"), { opacity: pk, transform: `translateY(${(1 - pk) * 10}px)` });
-  css($("#sel"), { opacity: t >= tPaste ? Math.max(0, 1 - (t - tPaste) / 0.7) : 0 });
-  // lift then settle
-  const lift = p(t, tPaste, tPaste + 0.45, "out") * (1 - p(t, tLive, tLive + 0.8, "outBack"));
-  const shrink = p(t, c1 - 0.15, c1 + 0.65, "inOutQuint");
-  const out = p(t, c2 - 0.4, c2 + 0.1, "inOutQuint");
-  css($("#card"), {
-    opacity: ik * (1 - out),
-    transform: `translate3d(0, ${(1 - ik) * 40 - lift * 16 - shrink * 70 - out * 40}px, 0) scale(${(0.96 + 0.04 * ik) * (1 + lift * 0.025) * lerp(1, 0.82, shrink) * (1 - out * 0.06)})`,
-    boxShadow: `0 0 0 1px rgba(60,40,140,0.07), 0 ${40 + lift * 30}px ${80 + lift * 40}px -36px rgba(60,40,140,${0.45 + lift * 0.2})`,
-  });
-  // status
-  const lk = p(t, tLive, tLive + 0.4, "outBack");
-  css($("#dep"), { opacity: t >= tPaste + 0.1 && t < tLive ? 1 : 0 });
-  css($("#spin"), { transform: `rotate(${t * 540}deg)` });
-  css($("#live"), { opacity: t >= tLive ? 1 : 0, transform: `scale(${0.8 + 0.2 * lk})` });
-  const pulse = ((t - tLive) * 1.1) % 1;
-  css($("#ldot"), { boxShadow: t >= tLive ? `0 0 0 ${pulse * 7}px rgba(24,168,101,${(1 - pulse) * 0.35})` : "none" });
-  css($("#hint"), { opacity: t >= tPaste + 0.1 ? 1 : 0 });
-  // pitch
-  css($("#pitch"), { opacity: t > c1 - 0.2 ? 1 - out : 0, transform: `translateY(${-shrink * 70}px)` });
-  kinetic($("#pitch"), t, c1 - 0.05, 0.07, 0.7);
-  // end card
-  const cam = keys(t, [[0, 1.04], [c1, 1.0, "inOut"], [c2, 1.02], [D, 1.06, "inOut"]]);
-  css($("#cam"), { transform: `scale(${cam})` });
-  css($("#end"), { opacity: t > c2 ? 1 : 0, transform: `scale(${keys(t, [[c2, 1.04], [D, 1.0, "out"]])})` });
-  kinetic($("#tryh"), t, c2 + 0.05, 0.1, 0.8);
-  css($("#bar"), { transform: `scaleX(${p(t, c2 + 0.2, c2 + 0.9, "outQuint")})` });
-  const uk = p(t, c2 + 0.35, c2 + 0.95, "outBack");
-  css($("#url"), { opacity: p(t, c2 + 0.35, c2 + 0.7), transform: `translateY(${(1 - uk) * 20}px) scale(${0.92 + 0.08 * uk})` });
+  css($("#cam"), { transform: `scale(${1 + punch(t, CUT.slice(1, -1), 0.05) + punch(t, [W.live, W.convex], 0.035)})` });
+  css($("#flash"), { opacity: flash(t, [W.live, CUT[6]], 0.1) * 0.75 });
+  shots(t, [
+    { el: $("#d0"), a: CUT[0], b: CUT[1], fn: (l) => {
+      pop($("#k1"), t, 0.02, 0.3, 0.6); pop($("#k2"), t, 0.14, 0.3, 0.6);
+      css($("#k1"), { transform: `translateY(${press(t, 0.55) * 10}px)` }); css($("#k2"), { transform: `translateY(${press(t, 0.8) * 10}px)` });
+    } },
+    { el: $("#d1"), a: CUT[1], b: CUT[2], fn: (l) => {
+      show($("#w1a"), t, W.paste - 0.02, 0.25, 60); show($("#w1b"), t, W.a, 0.25, 60); show($("#w1c"), t, W.fn, 0.25, 60);
+      const k = p(t, W.paste, W.paste + 0.55, "spring");
+      css($("#fc1"), { transform: `translateY(${(1 - k) * -520}px) rotateX(${(1 - k) * 30 + 10}deg) rotateZ(${(1 - k) * -8 - 2}deg)` });
+      const r = $("#fc1").getBoundingClientRect(); css($("#t1"), { left: r.right - 120 + "px", top: r.bottom + 14 + "px" }); coords($("#t1"), t, 2);
+    } },
+    { el: $("#d2"), a: CUT[2], b: CUT[3], fn: (l) => {
+      ringc(t, p(t, W.live, W.live + 0.6, "outExpo"));
+      const on = t >= W.live;
+      $("#st").outerHTML = on ? '<span id="st" class="status on">live</span>' : '<span id="st" class="status dep"><span class="spin" style="transform:rotate(' + t * 900 + 'deg)"></span>deploying</span>';
+      css($("#fc2"), { transform: `translateY(${-p(t, W.live, W.live + 0.5, "outBack") * 14}px) scale(${0.96 + 0.04 * p(t, W.live, W.live + 0.5, "outBack")})` });
+      $$("#rings i").forEach((r, i) => { const k = (t - W.live - i * 0.18) / 0.9; const s = 200 + Math.max(0, k) * 900; css(r, { width: s + "px", height: s * 0.5 + "px", marginLeft: -s / 2 + "px", marginTop: -s * 0.25 - 40 + "px", opacity: k > 0 && k < 1 ? 1 - k : 0 }); });
+      show($("#w2a"), t, W.and, 0.25, 40); pop($("#w2b"), t, W.live, 0.4, 0.6);
+    } },
+    { el: $("#d3a"), a: CUT[3], b: CUT[4] },
+    { el: $("#d3b"), a: CUT[4], b: CUT[5] },
+    { el: $("#d3c"), a: CUT[5], b: CUT[6], fn: (l) => {
+      pitch(p(l, 0, 0.4, "linear"));
+      css($("#pitch"), { transform: `scale(${1 + l * 0.06})` });
+      [["#tp1", 250, 230], ["#tp2", 900, 200], ["#tp3", 760, 520]].forEach(([id, x, y], i) => { css($(id), { left: x + "px", top: y + "px", opacity: p(l, 0.1 + i * 0.08, 0.2 + i * 0.08) }); coords($(id), t, i + 4); });
+      $("#orbit ellipse").setAttribute("stroke-dashoffset", -t * 40);
+    } },
+    { el: $("#d4"), a: CUT[6], b: CUT[7], fn: (l) => {
+      pop($("#m4"), t, CUT[6], 0.45, 0.4);
+      show($("#e1"), t, W.try, 0.3, 50, "x"); show($("#e2"), t, W.convex, 0.3, 50, "x");
+      show($("#url"), t, W.convex + 0.6, 0.4, 20);
+      css($("#end"), { transform: `scale(${1 + l * 0.03})` });
+      const g = $("#m4 g"); if (g) { g.style.transformOrigin = "32px 32px"; g.style.transform = `rotate(${p(t, W.convex, W.convex + 0.9, "inOutQuint") * 360}deg)`; }
+      css($("#d4 .dots-bg"), { backgroundPosition: `0 ${-l * 30}px` });
+    } },
+  ]);
 };
 </script></body></html>
