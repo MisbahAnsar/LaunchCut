@@ -8,6 +8,12 @@
 //   node tools/reels/render.mjs                 # everything
 //   node tools/reels/render.mjs preview convex-1  # contact sheet only
 //   node tools/reels/render.mjs scenes kiki-2     # re-render one scene
+//   node tools/reels/render.mjs --project <id>    # render a live storyboard from Convex
+//
+// --project reads a project and its scenes from Convex (npx convex run
+// projects:get), speaks each scene's script with Kokoro TTS, captures the shared
+// storyboard template (public/reels/storyboard.html, the same page the studio
+// previews in the browser) frame by frame, and muxes the MP4 to ./renders/.
 import { chromium } from "playwright";
 import { spawn, spawnSync, execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -266,6 +272,155 @@ async function pool(items, size, fn) {
   }));
 }
 
+
+function convexRun(fn, args) {
+  const out = run("npx", ["convex", "run", fn, JSON.stringify(args)], { cwd: ROOT });
+  return JSON.parse(out.toString());
+}
+
+function hostOf(url) {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, "");
+    if (host === "github.com") {
+      const [owner, repo] = parsed.pathname.split("/").filter(Boolean);
+      if (owner && repo) return `github.com/${owner}/${repo}`;
+    }
+    return host;
+  } catch {
+    return url;
+  }
+}
+
+function spokenWords(text) {
+  const words = [];
+  let cursor = 0;
+  const sentences = String(text).match(/[^.!?]+[.!?]*/g) || [];
+  sentences.forEach((sentence) => {
+    const parts = sentence.trim().split(/\s+/).filter(Boolean);
+    parts.forEach((word) => {
+      const syll = Math.max(1, (word.toLowerCase().match(/[aeiouy]+/g) || []).length);
+      const len = 0.14 + 0.115 * syll + (/[,;:]$/.test(word) ? 0.18 : 0);
+      words.push({ text: word, start: cursor, end: cursor + len - 0.03 });
+      cursor += len;
+    });
+    cursor += 0.32;
+  });
+  return words;
+}
+
+/* Spread each sentence's words across the real Kokoro cue timings. */
+function wordsFromCues(script, cues) {
+  const sentences = (String(script).match(/[^.!?]+[.!?]*/g) || [script]).map((s) => s.trim()).filter(Boolean);
+  const words = [];
+  sentences.forEach((sentence, i) => {
+    const cue = cues[Math.min(i, cues.length - 1)] ?? { start: 0, end: 1 };
+    const parts = sentence.split(/\s+/).filter(Boolean);
+    const est = spokenWords(sentence);
+    const total = est.length ? est[est.length - 1].end + 0.03 : 1;
+    const span = Math.max(0.2, cue.end - cue.start);
+    parts.forEach((word, k) => {
+      const e = est[k] ?? { start: 0, end: total / parts.length };
+      words.push({ text: word, start: cue.start + (e.start / total) * span, end: cue.start + (e.end / total) * span });
+    });
+  });
+  return words;
+}
+
+async function renderProject(browser, projectId) {
+  const data = convexRun("projects:get", { projectId });
+  const { project, scenes } = data;
+  const ordered = [...scenes].sort((a, b) => a.index - b.index);
+  if (ordered.length < 3) throw new Error("This project has no storyboard yet.");
+  const ids = ordered.map((_, i) => `project-${projectId.slice(-6)}-${i + 1}`);
+  const scripts = {};
+  ids.forEach((id, i) => (scripts[id] = { script: ordered[i].voiceoverScript, voice: VOICES.convex }));
+  fs.writeFileSync(path.join(BUILD, "scripts.json"), JSON.stringify(scripts, null, 2));
+  for (const id of ids) {
+    fs.rmSync(path.join(BUILD, `${id}.cues.json`), { force: true });
+  }
+  run(PY, [path.join(HERE, "tts.py"), ...ids], { stdio: "inherit" });
+  const board = {
+    name: project.title,
+    host: hostOf(project.url),
+    colors: project.brandColors ?? [],
+    ogImage: project.ogImage ?? "",
+    tagline: (ordered[0].visualPrompt.split("\n")[1] ?? "").trim(),
+    scenes: ordered.map((scene, i) => {
+      const id = ids[i];
+      const { duration, cues } = JSON.parse(fs.readFileSync(path.join(BUILD, `${id}.cues.json`), "utf8"));
+      const shift = (c) => ({ ...c, start: +(c.start + LEAD).toFixed(3), end: +(c.end + LEAD).toFixed(3) });
+      const tail = TAIL[i + 1] ?? 1;
+      const beats = Math.ceil((LEAD + duration + tail) / BEAT);
+      const sceneDuration = Math.round(beats * BEAT * FPS) / FPS;
+      return {
+        title: scene.title,
+        onScreen: scene.visualPrompt,
+        script: scene.voiceoverScript,
+        duration: sceneDuration,
+        words: wordsFromCues(scene.voiceoverScript, cues).map(shift),
+      };
+    }),
+  };
+  const outDir = path.join(ROOT, "renders");
+  fs.mkdirSync(outDir, { recursive: true });
+  const parts = [];
+  for (let i = 0; i < ordered.length; i++) {
+    const id = ids[i];
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: SCALE });
+    page.on("pageerror", (e) => console.error(`[${id}]`, e.message));
+    await page.goto("file://" + path.join(ROOT, "public/reels/storyboard.html"));
+    await page.evaluate((i) => {
+      window.__only = i;
+    }, i);
+    const info = await page.evaluate(async (b) => await window.__load(b), board);
+    const duration = board.scenes[i].duration;
+    const out = path.join(BUILD, `${id}.silent.mp4`);
+    const ff = spawn("ffmpeg", [
+      "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-",
+      "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-profile:v", "high",
+      "-tune", "animation", "-g", String(FPS), out,
+    ], { stdio: ["pipe", "inherit", "inherit"] });
+    const frames = Math.round(duration * FPS);
+    for (let f = 0; f < frames; f++) {
+      await page.evaluate((t) => window.__seek(t), f / FPS);
+      const buf = await page.screenshot({ type: "jpeg", quality: 95 });
+      if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once("drain", r));
+    }
+    ff.stdin.end();
+    await new Promise((r, j) => ff.on("close", (c) => (c === 0 ? r() : j(new Error(`ffmpeg ${c}`)))));
+    await page.close();
+    const delay = Math.round(LEAD * 1000);
+    const seg = path.join(BUILD, `${id}.seg.mp4`);
+    run("ffmpeg", [
+      "-y", "-loglevel", "error", "-i", out, "-i", path.join(BUILD, `${id}.voice.wav`),
+      "-filter_complex", `[1:a]aresample=48000,highpass=f=80,adelay=${delay}|${delay},apad,atrim=0:${duration}[a]`,
+      "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-t", String(duration),
+      "-movflags", "+faststart", seg,
+    ]);
+    parts.push(seg);
+    console.log(`scene ${i + 1}/${ordered.length}: ${frames} frames, ${duration}s`);
+  }
+  const list = path.join(BUILD, "project-concat.txt");
+  fs.writeFileSync(list, parts.map((f) => `file '${f}'`).join("\n"));
+  const final = path.join(outDir, `${project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.mp4`);
+  run("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-c", "copy", "-movflags", "+faststart", final]);
+  console.log("wrote", final);
+  return final;
+}
+
+const argv = process.argv.slice(2);
+if (argv[0] === "--project" || argv[0] === "project") {
+  const projectId = argv[1];
+  if (!projectId) {
+    console.error("Usage: node tools/reels/render.mjs --project <projectId>");
+    process.exit(1);
+  }
+  const browser = await chromium.launch({ args: ["--font-render-hinting=none", "--disable-lcd-text"] });
+  await renderProject(browser, projectId);
+  await browser.close();
+  process.exit(0);
+}
 const [mode = "all", ...only] = process.argv.slice(2);
 const scripts = seededScenes();
 fs.writeFileSync(path.join(BUILD, "scripts.json"), JSON.stringify(scripts, null, 2));

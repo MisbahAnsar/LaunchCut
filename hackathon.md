@@ -2,24 +2,24 @@
 
 - **Project:** LaunchCut
 - **Event:** Build Break
-- **What it does:** Paste a product URL or GitHub repo and get a 3-scene launch video with storyboard, Hedra cost estimate, and an in-browser reel.
+- **What it does:** Paste a product URL or GitHub repo and get an editable 3-scene launch storyboard, a voiced browser preview, and an MP4 from a built-in Playwright + ffmpeg + Kokoro TTS renderer.
 - **Live app:** https://launchcut-ashy.vercel.app
 - **Repo:** https://github.com/MisbahAnsar/LaunchCut
 - **Frontend:** Vercel
 - **Convex deployment:** https://useful-spoonbill-893.convex.cloud
 - **Components:** none
-- **Partner stack:** convex, firecrawl, hedra
+- **Partner stack:** convex, firecrawl, sentry
 - **Convex features:** schema, tables, indexes, queries, mutations, actions, HTTP actions, scheduled functions, realtime queries
 - **Auth:** none
-- **AI models:** glm-5.3, gpt-image-2, kling-25-turbo, elevenlabs-multilingual-v2
+- **AI models:** kokoro-82m (local text-to-speech, tools/reels); storyboard written by rules, no LLM
 - **Started:** 2026-12-22T21:58:33Z
-- **Last updated:** 2026-12-24T19:00:00Z
+- **Last updated:** 2026-12-25T00:00:00Z
 
 ## Partner evidence
 
-- **Convex:** schema, queries, mutations, actions, HTTP webhook, scheduler, and reactive studio UI (`convex/schema.ts`, `convex/projects.ts`, `convex/pipeline.ts`, `convex/jobs.ts`, `convex/http.ts`, `app/page.tsx`, `components/launch/studio.tsx`)
-- **Firecrawl:** scrapes the submitted URL for markdown, title, description, OG image, and brand colors (`convex/firecrawl.ts`, `convex/models.ts`)
-- **Hedra:** storyboard chat, cost estimates, image/video/speech jobs, `asset_id` chaining, and signed webhooks (`convex/hedra.ts`, `convex/pipeline.ts`, `convex/jobs.ts`, `convex/http.ts`, `convex/models.ts`)
+- **Convex:** schema, queries, mutations, actions, and the reactive studio UI; the deterministic storyboard builder runs as a Convex mutation (`convex/schema.ts`, `convex/projects.ts`, `convex/pipeline.ts`, `convex/storyboard.ts`, `convex/seed.ts`, `app/page.tsx`, `components/launch/studio.tsx`)
+- **Firecrawl:** scrapes the submitted URL for markdown, title, description, OG image, and brand colors (`convex/firecrawl.ts`, `convex/pipeline.ts`, `convex/models.ts`)
+- **Sentry:** `@sentry/nextjs` initialised in `sentry.client.config.ts`, `sentry.server.config.ts`, `sentry.edge.config.ts`, `instrumentation.ts`, `instrumentation-client.ts` and `app/global-error.tsx`, reading `NEXT_PUBLIC_SENTRY_DSN`; studio scrape, storyboard edits, scene rebuild and preview runs are wrapped in Sentry spans, breadcrumbs and `captureException` (`lib/telemetry.ts`, `app/page.tsx`, `components/launch/studio.tsx`, `components/launch/scene-preview.tsx`, `next.config.ts`). No DSN is configured yet, so the SDK is wired and no-ops until one is set.
 
 ## Log
 
@@ -40,3 +40,6 @@ Re-cut the six pre-rendered sample reels and the hero montage in a faster, beat-
 
 ### 2026-12-24 - 17dcfac
 Redesigned the frontend's visual system without changing behavior. The landing page, studio, stack inspector and project page now use a white page, `#f6f6f3` surfaces, `#e9e9e5` hairline borders and `#131316` ink. Type is Inter, with Instrument Serif italic kept for two emphasis words and Geist Mono for prices, model ids and timestamps. The cream background, purple accent, decorative gradients, pastel tiles, heavy shadows, fake browser chrome and wide-tracked uppercase labels are gone. Buttons are now solid or hairline pills, and one blue accent is used only for focus rings and live-status dots. The sample videos, the 70 s scene filmstrip, the studio player and all Convex calls are unchanged, and `tools/verify/site.mjs` now also checks that the filmstrip keeps its 70 s loop, pauses on hover and opens the studio on click (`app/globals.css`, `tailwind.config.ts`, `app/page.tsx`, `components/launch/`).
+
+### 2026-12-25
+Removed Hedra and replaced it with Sentry and the built-in renderer. Hedra needed a paid prepaid wallet, so no live generation depended on it; its API client, job poller, signed webhook HTTP route and model ids are gone. A pasted URL now runs Firecrawl for the scrape, then `convex/storyboard.ts` builds the three scenes with plain rules (no LLM key), and the studio plays a live browser preview of the storyboard rendered by `public/reels/storyboard.html` with the browser's speech synthesis. The full MP4 is rendered offline by `tools/reels/render.mjs --project <id>` (Playwright capture, ffmpeg encode, Kokoro-82M voice). Sentry (`@sentry/nextjs`) is wired through client, server and edge configs plus `app/global-error.tsx` using `NEXT_PUBLIC_SENTRY_DSN`, and is a no-op until a DSN is set. Landing page cards, FAQ and README now describe this stack (`convex/storyboard.ts`, `convex/pipeline.ts`, `public/reels/storyboard.html`, `tools/reels/render.mjs`, `lib/telemetry.ts`, `app/page.tsx`).

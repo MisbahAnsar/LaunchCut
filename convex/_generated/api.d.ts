@@ -9,14 +9,12 @@
  */
 
 import type * as firecrawl from "../firecrawl.js";
-import type * as hedra from "../hedra.js";
-import type * as http from "../http.js";
-import type * as jobs from "../jobs.js";
 import type * as lib from "../lib.js";
 import type * as models from "../models.js";
 import type * as pipeline from "../pipeline.js";
 import type * as projects from "../projects.js";
 import type * as seed from "../seed.js";
+import type * as storyboard from "../storyboard.js";
 
 import type {
   ApiFromModules,
@@ -26,14 +24,12 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   firecrawl: typeof firecrawl;
-  hedra: typeof hedra;
-  http: typeof http;
-  jobs: typeof jobs;
   lib: typeof lib;
   models: typeof models;
   pipeline: typeof pipeline;
   projects: typeof projects;
   seed: typeof seed;
+  storyboard: typeof storyboard;
 }>;
 
 /**

@@ -564,7 +564,7 @@ export function ReelPlayer({ scenes }: { scenes: ReelScene[] }) {
         <span>
           {carriesAudio(current)
             ? "Pre-rendered sample reel · motion graphics + local TTS voiceover"
-            : "Hedra clips with the voiceover track played alongside"}
+            : "Rendered clips with the voiceover track played alongside"}
         </span>
         <span className="flex items-center gap-1.5">
           {current.videoUrl ? (

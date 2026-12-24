@@ -5,23 +5,8 @@ import {
   mutation,
   query,
 } from "./_generated/server";
-import {
-  AUDIO_MODEL,
-  CHAT_MODEL,
-  IMAGE_MODEL,
-  VIDEO_MODEL,
-  VOICE_ID,
-} from "./models";
+import { PIPELINE_FIELDS } from "./models";
 import { normalizeUrl } from "./lib";
-
-const sceneStatus = v.union(
-  v.literal("idle"),
-  v.literal("image"),
-  v.literal("video"),
-  v.literal("voice"),
-  v.literal("ready"),
-  v.literal("failed"),
-);
 
 export const listDemos = query({
   args: {},
@@ -74,11 +59,7 @@ export const create = mutation({
       totalActualCost: 0,
       isDemo: false,
       createdAt: Date.now(),
-      imageModel: IMAGE_MODEL,
-      videoModel: VIDEO_MODEL,
-      audioModel: AUDIO_MODEL,
-      chatModel: CHAT_MODEL,
-      voiceId: VOICE_ID,
+      ...PIPELINE_FIELDS,
     });
     await ctx.db.insert("jobEvents", {
       projectId,
@@ -135,44 +116,6 @@ export const getSceneInternal = internalQuery({
   },
 });
 
-export const findSceneByJob = internalQuery({
-  args: { jobId: v.string() },
-  handler: async (ctx, { jobId }) => {
-    const image = await ctx.db
-      .query("scenes")
-      .withIndex("by_image_job", (q) => q.eq("imageJobId", jobId))
-      .unique();
-    if (image) {
-      return { scene: image, stage: "image" as const };
-    }
-    const video = await ctx.db
-      .query("scenes")
-      .withIndex("by_video_job", (q) => q.eq("videoJobId", jobId))
-      .unique();
-    if (video) {
-      return { scene: video, stage: "video" as const };
-    }
-    const audio = await ctx.db
-      .query("scenes")
-      .withIndex("by_audio_job", (q) => q.eq("audioJobId", jobId))
-      .unique();
-    if (audio) {
-      return { scene: audio, stage: "voice" as const };
-    }
-    return null;
-  },
-});
-
-export const seenWebhook = internalQuery({
-  args: { webhookId: v.string() },
-  handler: async (ctx, { webhookId }) => {
-    return await ctx.db
-      .query("webhookReceipts")
-      .withIndex("by_webhook", (q) => q.eq("webhookId", webhookId))
-      .unique();
-  },
-});
-
 export const patchProject = internalMutation({
   args: {
     projectId: v.id("projects"),
@@ -190,16 +133,10 @@ export const patchProject = internalMutation({
         v.literal("failed"),
       ),
     ),
-    totalEstimatedCost: v.optional(v.number()),
-    totalActualCost: v.optional(v.number()),
     description: v.optional(v.string()),
     markdown: v.optional(v.string()),
     ogImage: v.optional(v.string()),
     scrapeError: v.optional(v.string()),
-    costImageUsd: v.optional(v.number()),
-    costVideoUsd: v.optional(v.number()),
-    costAudioUsd: v.optional(v.number()),
-    costNote: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const { projectId, ...patch } = args;
@@ -210,178 +147,34 @@ export const patchProject = internalMutation({
   },
 });
 
-export const replaceScenes = internalMutation({
-  args: {
-    projectId: v.id("projects"),
-    scenes: v.array(
-      v.object({
-        index: v.number(),
-        title: v.string(),
-        visualPrompt: v.string(),
-        motionPrompt: v.string(),
-        voiceoverScript: v.string(),
-      }),
-    ),
-  },
-  handler: async (ctx, { projectId, scenes }) => {
-    const existing = await ctx.db
-      .query("scenes")
-      .withIndex("by_project", (q) => q.eq("projectId", projectId))
-      .take(12);
-    for (const scene of existing) {
-      await ctx.db.delete("scenes", scene._id);
-    }
-    for (const scene of scenes) {
-      await ctx.db.insert("scenes", {
-        projectId,
-        index: scene.index,
-        title: scene.title,
-        visualPrompt: scene.visualPrompt,
-        motionPrompt: scene.motionPrompt,
-        voiceoverScript: scene.voiceoverScript,
-        status: "idle",
-        progress: 0,
-        costUsd: 0,
-      });
-    }
-  },
-});
-
-export const patchScene = internalMutation({
-  args: {
-    sceneId: v.id("scenes"),
-    status: v.optional(sceneStatus),
-    progress: v.optional(v.number()),
-    estimatedCompletionAt: v.optional(v.number()),
-    costUsd: v.optional(v.number()),
-    error: v.optional(v.string()),
-    imageJobId: v.optional(v.string()),
-    imageAssetId: v.optional(v.string()),
-    imageUrl: v.optional(v.string()),
-    videoJobId: v.optional(v.string()),
-    videoAssetId: v.optional(v.string()),
-    videoUrl: v.optional(v.string()),
-    audioJobId: v.optional(v.string()),
-    audioUrl: v.optional(v.string()),
-  },
-  handler: async (ctx, args) => {
-    const { sceneId, ...patch } = args;
-    const clean = Object.fromEntries(
-      Object.entries(patch).filter(([, value]) => value !== undefined),
-    );
-    await ctx.db.patch("scenes", sceneId, clean);
-  },
-});
-
-export const resetSceneMedia = internalMutation({
-  args: { sceneId: v.id("scenes") },
-  handler: async (ctx, { sceneId }) => {
-    await ctx.db.patch("scenes", sceneId, {
-      imageJobId: undefined,
-      imageAssetId: undefined,
-      imageUrl: undefined,
-      videoJobId: undefined,
-      videoAssetId: undefined,
-      videoUrl: undefined,
-      audioJobId: undefined,
-      audioUrl: undefined,
-      status: "idle",
-      progress: 0,
-      estimatedCompletionAt: undefined,
-      costUsd: 0,
-      error: undefined,
-    });
-  },
-});
-
 export const addEvent = internalMutation({
   args: {
     projectId: v.id("projects"),
     sceneId: v.optional(v.id("scenes")),
-    source: v.union(
-      v.literal("convex"),
-      v.literal("firecrawl"),
-      v.literal("hedra"),
-    ),
+    source: v.union(v.literal("convex"), v.literal("firecrawl")),
     kind: v.string(),
     message: v.string(),
-    jobId: v.optional(v.string()),
-    assetId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     await ctx.db.insert("jobEvents", { ...args, createdAt: Date.now() });
   },
 });
 
-export const recordWebhook = internalMutation({
-  args: { webhookId: v.string(), jobId: v.string() },
-  handler: async (ctx, args) => {
-    await ctx.db.insert("webhookReceipts", {
-      ...args,
-      processedAt: Date.now(),
+export const saveScrape = internalMutation({
+  args: {
+    projectId: v.id("projects"),
+    title: v.string(),
+    summary: v.string(),
+    description: v.string(),
+    markdown: v.string(),
+    ogImage: v.optional(v.string()),
+    brandColors: v.array(v.string()),
+  },
+  handler: async (ctx, { projectId, ...fields }) => {
+    await ctx.db.patch("projects", projectId, {
+      ...fields,
+      scrapeError: undefined,
+      status: "storyboarding",
     });
-  },
-});
-
-export const claimVideoChain = internalMutation({
-  args: { sceneId: v.id("scenes") },
-  handler: async (ctx, { sceneId }) => {
-    const scene = await ctx.db.get("scenes", sceneId);
-    if (!scene) {
-      return false;
-    }
-    if (scene.videoJobId) {
-      return false;
-    }
-    await ctx.db.patch("scenes", sceneId, { videoJobId: "pending" });
-    return true;
-  },
-});
-
-export const releaseVideoChain = internalMutation({
-  args: { sceneId: v.id("scenes") },
-  handler: async (ctx, { sceneId }) => {
-    const scene = await ctx.db.get("scenes", sceneId);
-    if (scene?.videoJobId === "pending") {
-      await ctx.db.patch("scenes", sceneId, { videoJobId: undefined });
-    }
-  },
-});
-
-export const refreshProjectStatus = internalMutation({
-  args: { projectId: v.id("projects") },
-  handler: async (ctx, { projectId }) => {
-    const project = await ctx.db.get("projects", projectId);
-    if (!project || project.isDemo) {
-      return;
-    }
-    const scenes = await ctx.db
-      .query("scenes")
-      .withIndex("by_project", (q) => q.eq("projectId", projectId))
-      .take(8);
-    if (scenes.length === 0) {
-      return;
-    }
-    const actual = scenes.reduce((sum, scene) => sum + scene.costUsd, 0);
-    if (scenes.every((scene) => scene.status === "ready")) {
-      await ctx.db.patch("projects", projectId, {
-        status: "complete",
-        totalActualCost: actual,
-      });
-      return;
-    }
-    if (scenes.some((scene) => scene.status === "failed")) {
-      await ctx.db.patch("projects", projectId, {
-        status: "failed",
-        totalActualCost: actual,
-      });
-      return;
-    }
-    if (scenes.some((scene) => scene.status !== "idle")) {
-      await ctx.db.patch("projects", projectId, {
-        status: "generating",
-        totalActualCost: actual,
-      });
-    }
   },
 });

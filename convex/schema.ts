@@ -69,10 +69,7 @@ export default defineSchema({
     costUsd: v.number(),
     error: v.optional(v.string()),
   })
-    .index("by_project", ["projectId", "index"])
-    .index("by_image_job", ["imageJobId"])
-    .index("by_video_job", ["videoJobId"])
-    .index("by_audio_job", ["audioJobId"]),
+    .index("by_project", ["projectId", "index"]),
 
   jobEvents: defineTable({
     projectId: v.id("projects"),
@@ -88,10 +85,4 @@ export default defineSchema({
     assetId: v.optional(v.string()),
     createdAt: v.number(),
   }).index("by_project", ["projectId", "createdAt"]),
-
-  webhookReceipts: defineTable({
-    webhookId: v.string(),
-    jobId: v.string(),
-    processedAt: v.number(),
-  }).index("by_webhook", ["webhookId"]),
 });

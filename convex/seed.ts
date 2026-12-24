@@ -1,11 +1,9 @@
-import { mutation } from "./_generated/server";
-import {
-  AUDIO_MODEL,
-  CHAT_MODEL,
-  IMAGE_MODEL,
-  VIDEO_MODEL,
-  VOICE_ID,
-} from "./models";
+import { internalMutation, mutation, type MutationCtx } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
+import { PIPELINE_FIELDS } from "./models";
+
+const RENDER_NOTE =
+  "Pre-rendered sample reel: HTML scenes captured frame by frame with Playwright, encoded with ffmpeg, and voiced by Kokoro-82M from the script below. No paid API was used.";
 
 type DemoScene = {
   title: string;
@@ -114,6 +112,38 @@ const DEMOS: DemoProject[] = [
   },
 ];
 
+async function insertDemoEvents(
+  ctx: MutationCtx,
+  projectId: Id<"projects">,
+  demo: DemoProject,
+  sceneIds: Id<"scenes">[],
+) {
+  for (const [index, sceneId] of sceneIds.entries()) {
+    await ctx.db.insert("jobEvents", {
+      projectId,
+      sceneId,
+      source: "convex",
+      kind: "demo.seeded",
+      message: `Showcase scene ${index + 1}: rendered from tools/reels/scenes with Playwright and ffmpeg, voiceover by Kokoro-82M.`,
+      createdAt: Date.now(),
+    });
+  }
+  await ctx.db.insert("jobEvents", {
+    projectId,
+    source: "firecrawl",
+    kind: "demo.seeded",
+    message: `Showcase scrape notes for ${demo.url}. Live projects call Firecrawl for real.`,
+    createdAt: Date.now(),
+  });
+  await ctx.db.insert("jobEvents", {
+    projectId,
+    source: "convex",
+    kind: "demo.seeded",
+    message: "Seeded a playable 3-scene reel so the studio works with zero setup.",
+    createdAt: Date.now(),
+  });
+}
+
 export const seedDemoProjects = mutation({
   args: {},
   handler: async (ctx) => {
@@ -132,70 +162,92 @@ export const seedDemoProjects = mutation({
         summary: demo.summary,
         brandColors: demo.brandColors,
         status: "complete",
-        totalEstimatedCost: 2.294,
+        totalEstimatedCost: 0,
         totalActualCost: 0,
         isDemo: true,
         createdAt: Date.now(),
         description: demo.summary,
         markdown: `${demo.title} showcase scrape. Seeded so judges can play a reel with no API spend.`,
-        imageModel: IMAGE_MODEL,
-        videoModel: VIDEO_MODEL,
-        audioModel: AUDIO_MODEL,
-        chatModel: CHAT_MODEL,
-        voiceId: VOICE_ID,
-        costImageUsd: 0.158,
-        costVideoUsd: 2.1,
-        costAudioUsd: 0.036,
-        costNote:
-          "Showcase catalog math: gpt-image-2 medium 1K square rate, kling-25-turbo 7¢/s × 10s × 3, ElevenLabs 10¢/1k chars. Not a live estimate.",
+        ...PIPELINE_FIELDS,
+        costNote: RENDER_NOTE,
       });
       ids.push(projectId);
+      const sceneIds: Id<"scenes">[] = [];
       for (const [index, scene] of demo.scenes.entries()) {
-        const sceneId = await ctx.db.insert("scenes", {
-          projectId,
-          index,
-          title: scene.title,
-          visualPrompt: scene.visualPrompt,
-          motionPrompt: scene.motionPrompt,
-          voiceoverScript: scene.voiceoverScript,
-          imageJobId: `demo_job_image_${demo.title.toLowerCase()}_${index + 1}`,
-          imageAssetId: `demo_asset_image_${demo.title.toLowerCase()}_${index + 1}`,
-          imageUrl: scene.image,
-          videoJobId: `demo_job_video_${demo.title.toLowerCase()}_${index + 1}`,
-          videoAssetId: `demo_asset_video_${demo.title.toLowerCase()}_${index + 1}`,
-          videoUrl: scene.video,
-          audioJobId: `demo_job_audio_${demo.title.toLowerCase()}_${index + 1}`,
-          audioUrl: scene.audio,
-          status: "ready",
-          progress: 1,
-          costUsd: 0.765,
-        });
-        await ctx.db.insert("jobEvents", {
-          projectId,
-          sceneId,
-          source: "hedra",
-          kind: "demo.seeded",
-          message: `Showcase scene ${index + 1}: keyframe asset chained into video, voice stored beside it. Not a live Hedra job.`,
-          jobId: `demo_job_video_${demo.title.toLowerCase()}_${index + 1}`,
-          assetId: `demo_asset_image_${demo.title.toLowerCase()}_${index + 1}`,
-          createdAt: Date.now(),
-        });
+        sceneIds.push(
+          await ctx.db.insert("scenes", {
+            projectId,
+            index,
+            title: scene.title,
+            visualPrompt: scene.visualPrompt,
+            motionPrompt: scene.motionPrompt,
+            voiceoverScript: scene.voiceoverScript,
+            imageUrl: scene.image,
+            videoUrl: scene.video,
+            audioUrl: scene.audio,
+            status: "ready",
+            progress: 1,
+            costUsd: 0,
+          }),
+        );
       }
-      await ctx.db.insert("jobEvents", {
-        projectId,
-        source: "firecrawl",
-        kind: "demo.seeded",
-        message: `Showcase scrape notes for ${demo.url}. Live projects call Firecrawl for real.`,
-        createdAt: Date.now(),
-      });
-      await ctx.db.insert("jobEvents", {
-        projectId,
-        source: "convex",
-        kind: "demo.seeded",
-        message: "Seeded a playable 3-scene reel so the studio works with zero setup.",
-        createdAt: Date.now(),
-      });
+      await insertDemoEvents(ctx, projectId, demo, sceneIds);
     }
     return ids;
+  },
+});
+
+/** Brings demo rows seeded before the built-in renderer up to date. Run once per deployment. */
+export const refreshDemoProjects = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const demos = await ctx.db
+      .query("projects")
+      .withIndex("by_demo", (q) => q.eq("isDemo", true))
+      .take(8);
+    const updated: string[] = [];
+    for (const project of demos) {
+      const demo = DEMOS.find((item) => item.url === project.url);
+      if (!demo) {
+        continue;
+      }
+      await ctx.db.patch("projects", project._id, {
+        ...PIPELINE_FIELDS,
+        totalEstimatedCost: 0,
+        totalActualCost: 0,
+        costImageUsd: undefined,
+        costVideoUsd: undefined,
+        costAudioUsd: undefined,
+        costNote: RENDER_NOTE,
+      });
+      const scenes = await ctx.db
+        .query("scenes")
+        .withIndex("by_project", (q) => q.eq("projectId", project._id))
+        .take(8);
+      for (const scene of scenes) {
+        await ctx.db.patch("scenes", scene._id, {
+          imageJobId: undefined,
+          imageAssetId: undefined,
+          videoJobId: undefined,
+          videoAssetId: undefined,
+          audioJobId: undefined,
+          estimatedCompletionAt: undefined,
+          costUsd: 0,
+        });
+      }
+      const events = await ctx.db
+        .query("jobEvents")
+        .withIndex("by_project", (q) => q.eq("projectId", project._id))
+        .take(100);
+      for (const event of events) {
+        await ctx.db.delete("jobEvents", event._id);
+      }
+      const sceneIds = [...scenes]
+        .sort((a, b) => a.index - b.index)
+        .map((scene) => scene._id);
+      await insertDemoEvents(ctx, project._id, demo, sceneIds);
+      updated.push(project.title);
+    }
+    return updated;
   },
 });
