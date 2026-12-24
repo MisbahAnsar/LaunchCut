@@ -1,0 +1,15 @@
+.room { position: absolute; inset: -600px; background: radial-gradient(40% 40% at 50% 55%, #6a4a35 0%, #3a2a22 45%, #1d1612 100%); }
+.laptop { position: absolute; left: 140px; top: 34px; width: 1000px; }
+.lid { position: relative; width: 1000px; height: 640px; border-radius: 30px 30px 10px 10px; background: #0d0d0f; padding: 16px 16px 20px; box-shadow: 0 0 0 2px #2b2b30 inset, 0 60px 120px -40px rgba(0,0,0,0.7); }
+.scr { position: relative; width: 100%; height: 100%; border-radius: 12px; overflow: hidden; }
+.menubar { position: absolute; left: 0; right: 0; top: 0; height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 12.5px; font-weight: 500; color: rgba(255,255,255,0.92); background: rgba(10,14,30,0.18); backdrop-filter: blur(10px); }
+.menubar .l, .menubar .r { display: flex; gap: 18px; align-items: center; }
+.menubar.light { color: rgba(20,20,20,0.85); background: rgba(255,255,255,0.35); }
+.notch { position: absolute; left: 50%; top: 0; width: 190px; height: 32px; margin-left: -95px; background: #000; border-radius: 0 0 16px 16px; overflow: hidden; }
+.island { position: absolute; left: 50%; top: 0; background: #000; overflow: hidden; color: #fff; transform: translateX(-50%); }
+.base { position: relative; margin: 0 -70px; height: 24px; border-radius: 3px 3px 18px 18px; background: linear-gradient(180deg, #d7d9de 0%, #b7bac1 55%, #8e9199 100%); }
+.base::before { content: ""; position: absolute; left: 50%; top: 0; width: 150px; height: 8px; margin-left: -75px; background: #a7aab1; border-radius: 0 0 9px 9px; }
+.ghost { position: absolute; width: 100px; height: 110px; }
+.ghost svg { width: 100%; height: 100%; overflow: visible; }
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 10px; border-radius: 99px; background: rgba(255,255,255,0.92); color: #1a1a1a; font-size: 13.5px; font-weight: 600; box-shadow: 0 14px 30px -16px rgba(0,0,0,0.6); white-space: nowrap; }
+.chip i { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; }

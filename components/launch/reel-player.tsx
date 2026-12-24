@@ -1,7 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Download, Pause, Play, RotateCcw } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+import {
+  Captions,
+  Download,
+  Pause,
+  Play,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import { DEMO_REELS } from "@/lib/demo-reels";
 
 export type ReelScene = {
   _id: string;
@@ -12,194 +27,549 @@ export type ReelScene = {
   imageUrl?: string;
 };
 
+const FALLBACK_DURATION = 10;
+
+function clock(seconds: number) {
+  const s = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function sceneLabel(title: string) {
+  return title === "cta" ? "CTA" : title.replace(/-/g, " ");
+}
+
+function carriesAudio(scene: ReelScene) {
+  return Boolean(scene.videoUrl && DEMO_REELS[scene.videoUrl]);
+}
+
 export function ReelPlayer({ scenes }: { scenes: ReelScene[] }) {
   const playable = scenes.filter((scene) => scene.videoUrl);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const signature = playable.map((scene) => scene.videoUrl).join("|");
+  const videoA = useRef<HTMLVideoElement>(null);
+  const videoB = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const slotScene = useRef<[number, number]>([-1, -1]);
+  const scrubRef = useRef<HTMLDivElement>(null);
+  const [slot, setSlot] = useState(0);
   const [index, setIndex] = useState(0);
+  const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const current = playable[index];
+  const [ended, setEnded] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [captions, setCaptions] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [measured, setMeasured] = useState<Record<string, number>>({});
+  const [seenSignature, setSeenSignature] = useState(signature);
 
-  const [seenScenes, setSeenScenes] = useState(scenes);
-  if (seenScenes !== scenes) {
-    setSeenScenes(scenes);
+  if (seenSignature !== signature) {
+    setSeenSignature(signature);
     setIndex(0);
+    setTime(0);
     setPlaying(false);
-    setProgress(0);
+    setEnded(false);
+    setStarted(false);
+    setSlot(0);
   }
 
+  const durations = playable.map(
+    (scene) =>
+      DEMO_REELS[scene.videoUrl ?? ""]?.duration ??
+      measured[scene.videoUrl ?? ""] ??
+      FALLBACK_DURATION,
+  );
+  const total = durations.reduce((sum, value) => sum + value, 0);
+  const offsets = durations.map((_, i) =>
+    durations.slice(0, i).reduce((sum, value) => sum + value, 0),
+  );
+  const current = playable[index];
+  const globalTime = (offsets[index] ?? 0) + time;
+
+  const el = useCallback(
+    (which: number) => (which === 0 ? videoA.current : videoB.current),
+    [],
+  );
+
+  const load = useCallback(
+    (which: number, sceneIndex: number) => {
+      const video = el(which);
+      const scene = playable[sceneIndex];
+      if (!video || !scene?.videoUrl) {
+        return;
+      }
+      if (slotScene.current[which] !== sceneIndex) {
+        slotScene.current[which] = sceneIndex;
+        video.src = scene.videoUrl;
+        video.preload = "auto";
+        video.load();
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [signature, el],
+  );
+
   useEffect(() => {
-    const video = videoRef.current;
-    const audio = audioRef.current;
-    if (!video || !current) {
+    slotScene.current = [-1, -1];
+    load(0, 0);
+    if (playable.length > 1) {
+      load(1, 1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signature]);
+
+  const syncAudio = useCallback(
+    (sceneIndex: number, at: number, play: boolean) => {
+      const audio = audioRef.current;
+      const scene = playable[sceneIndex];
+      if (!audio) {
+        return;
+      }
+      if (!scene || carriesAudio(scene) || !scene.audioUrl) {
+        audio.pause();
+        return;
+      }
+      if (!audio.src.endsWith(scene.audioUrl)) {
+        audio.src = scene.audioUrl;
+      }
+      audio.currentTime = at;
+      if (play) {
+        void audio.play().catch(() => undefined);
+      } else {
+        audio.pause();
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [signature],
+  );
+
+  const goTo = useCallback(
+    (sceneIndex: number, at: number, play: boolean) => {
+      const target =
+        slotScene.current[0] === sceneIndex
+          ? 0
+          : slotScene.current[1] === sceneIndex
+            ? 1
+            : slot;
+      const other = target === 0 ? 1 : 0;
+      load(target, sceneIndex);
+      const video = el(target);
+      const previous = el(other);
+      if (!video) {
+        return;
+      }
+      const start = () => {
+        video.currentTime = at;
+        if (play) {
+          setLoading(true);
+          void video
+            .play()
+            .then(() => setError(null))
+            .catch(() => {
+              setPlaying(false);
+              setError(
+                "The browser blocked playback. Press play to try again.",
+              );
+            })
+            .finally(() => setLoading(false));
+        } else {
+          video.pause();
+        }
+      };
+      if (video.readyState >= 1) {
+        start();
+      } else {
+        video.addEventListener("loadedmetadata", start, { once: true });
+      }
+      if (target !== slot) {
+        previous?.pause();
+      }
+      setSlot(target);
+      setIndex(sceneIndex);
+      setTime(at);
+      setPlaying(play);
+      setEnded(false);
+      syncAudio(sceneIndex, at, play);
+      if (sceneIndex + 1 < playable.length) {
+        window.setTimeout(() => load(other, sceneIndex + 1), 400);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [slot, signature, load, el, syncAudio],
+  );
+
+  useEffect(() => {
+    if (!playing) {
       return;
     }
-    video.src = current.videoUrl ?? "";
-    if (audio) {
-      audio.src = current.audioUrl ?? "";
+    let frame = 0;
+    const tick = () => {
+      const video = el(slot);
+      if (video && !video.paused) {
+        setTime(video.currentTime);
+        const audio = audioRef.current;
+        if (
+          audio &&
+          !audio.paused &&
+          Math.abs(audio.currentTime - video.currentTime) > 0.25
+        ) {
+          audio.currentTime = video.currentTime;
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [playing, slot, el]);
+
+  useEffect(() => {
+    [videoA.current, videoB.current].forEach((video) => {
+      if (video) {
+        video.muted = muted || !(current && carriesAudio(current));
+      }
+    });
+    if (audioRef.current) {
+      audioRef.current.muted = muted;
     }
-    setProgress(0);
-    if (playing) {
-      void video.play().catch(() => setPlaying(false));
-      void audio?.play().catch(() => undefined);
-    }
-  }, [current, playing]);
+  }, [muted, current, slot]);
 
   if (!current) {
     return (
-      <div className="rounded-[22px] border border-black/[0.06] bg-white px-6 py-16 text-center text-sm text-muted-foreground">
-        the reel shows up when all three scenes have a clip.
+      <div className="rounded-[24px] border border-dashed border-black/10 bg-white/60 px-6 py-16 text-center text-sm text-muted-foreground">
+        The reel shows up once all three scenes have a clip.
       </div>
     );
   }
 
   function toggle() {
-    const video = videoRef.current;
-    const audio = audioRef.current;
+    const video = el(slot);
     if (!video) {
       return;
     }
+    setStarted(true);
     if (playing) {
       video.pause();
-      audio?.pause();
+      audioRef.current?.pause();
       setPlaying(false);
+      return;
+    }
+    if (ended) {
+      goTo(0, 0, true);
+      return;
+    }
+    goTo(index, video.currentTime, true);
+  }
+
+  function seekTo(fraction: number) {
+    const target = Math.min(total - 0.05, Math.max(0, fraction * total));
+    let sceneIndex = offsets.findIndex(
+      (offset, i) => target >= offset && target < offset + durations[i],
+    );
+    if (sceneIndex < 0) {
+      sceneIndex = playable.length - 1;
+    }
+    setStarted(true);
+    goTo(sceneIndex, target - offsets[sceneIndex], playing);
+  }
+
+  function onScrub(event: ReactPointerEvent<HTMLDivElement>) {
+    const bar = scrubRef.current;
+    if (!bar) {
+      return;
+    }
+    const rect = bar.getBoundingClientRect();
+    seekTo((event.clientX - rect.left) / rect.width);
+  }
+
+  function onEnded(which: number) {
+    if (which !== slot) {
+      return;
+    }
+    if (index < playable.length - 1) {
+      goTo(index + 1, 0, true);
     } else {
-      if (video.ended) {
-        video.currentTime = 0;
-      }
-      void video.play().catch(() => undefined);
-      void audio?.play().catch(() => undefined);
-      setPlaying(true);
+      setPlaying(false);
+      setEnded(true);
+      setTime(durations[index]);
     }
   }
 
-  function selectScene(sceneIndex: number) {
-    setIndex(sceneIndex);
-    setPlaying(false);
-    setProgress(0);
-  }
+  const cues = DEMO_REELS[current.videoUrl ?? ""]?.cues;
+  const cue = cues
+    ? cues.find((item) => time >= item.start - 0.05 && time <= item.end + 0.35)
+    : { text: current.voiceoverScript };
+  const progress = total > 0 ? Math.min(1, globalTime / total) : 0;
 
   return (
-    <div className="shadow-lift overflow-hidden rounded-[26px] bg-[#0e0d0c] p-2.5 text-white sm:p-3">
-      <div className="relative aspect-video overflow-hidden rounded-[18px] bg-black">
-        <video
-          ref={videoRef}
-          poster={current.imageUrl}
-          className="h-full w-full object-cover"
-          playsInline
-          onTimeUpdate={(event) => {
-            const video = event.currentTarget;
-            if (video.duration > 0) {
-              setProgress(video.currentTime / video.duration);
+    <div
+      className="overflow-hidden rounded-[28px] bg-[#111110] p-2 text-white shadow-frame sm:p-2.5"
+      data-reel-scene={index}
+      data-reel-playing={playing ? "true" : "false"}
+    >
+      <div className="group/player relative aspect-video overflow-hidden rounded-[20px] bg-black">
+        {[0, 1].map((which) => (
+          <video
+            key={which}
+            ref={which === 0 ? videoA : videoB}
+            poster={which === 0 ? playable[0]?.imageUrl : undefined}
+            playsInline
+            preload="metadata"
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+              slot === which ? "opacity-100" : "opacity-0"
+            }`}
+            onLoadedMetadata={(event) => {
+              const video = event.currentTarget;
+              const src = playable[slotScene.current[which]]?.videoUrl;
+              if (src && Number.isFinite(video.duration) && !DEMO_REELS[src]) {
+                setMeasured((value) =>
+                  value[src] === video.duration
+                    ? value
+                    : { ...value, [src]: video.duration },
+                );
+              }
+            }}
+            onWaiting={() => slot === which && playing && setLoading(true)}
+            onPlaying={() => slot === which && setLoading(false)}
+            onError={() =>
+              slot === which &&
+              setError("This clip could not load. Try another scene.")
             }
-          }}
-          onEnded={() => {
-            if (index < playable.length - 1) {
-              setIndex((value) => value + 1);
-            } else {
-              setPlaying(false);
-              setProgress(0);
-            }
-          }}
-        />
-        <audio ref={audioRef} />
+            onEnded={() => onEnded(which)}
+          />
+        ))}
+        <audio ref={audioRef} preload="auto" />
+
+        {!started ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={playable[0]?.imageUrl}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : null}
+
+        <span className="pointer-events-none absolute left-3 top-3 hidden items-center sm:inline-flex gap-2 rounded-full bg-black/45 px-3 py-1.5 text-[12px] font-medium text-white/90 backdrop-blur-md sm:left-4 sm:top-4">
+          <span className="font-mono text-white/60">0{index + 1}</span>
+          {sceneLabel(current.title)}
+        </span>
 
         {!playing ? (
           <button
             type="button"
             onClick={toggle}
-            aria-label={`Play scene ${index + 1}: ${current.title}`}
-            className="group absolute inset-0 flex items-center justify-center bg-black/10 transition-colors hover:bg-black/20"
+            aria-label={
+              ended
+                ? "Replay the reel"
+                : started
+                  ? "Resume the reel"
+                  : "Play the reel"
+            }
+            className="absolute inset-0 flex items-center justify-center bg-black/10 transition-colors hover:bg-black/20"
           >
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-ink shadow-[0_20px_40px_-16px_rgba(0,0,0,0.6)] transition-transform group-hover:scale-105">
-              <Play className="ml-1 h-6 w-6 fill-current" />
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-ink shadow-[0_20px_40px_-12px_rgba(0,0,0,0.55)] transition-transform duration-200 hover:scale-105 sm:h-20 sm:w-20">
+              {ended ? (
+                <RotateCcw className="h-7 w-7" />
+              ) : (
+                <Play className="ml-1 h-7 w-7 fill-current sm:h-8 sm:w-8" />
+              )}
             </span>
           </button>
-        ) : null}
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden bg-gradient-to-t from-black/80 via-black/35 to-transparent px-5 pb-5 pt-16 sm:block">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-white/65">
-            scene 0{index + 1} / 0{playable.length} · {current.title}
-          </p>
-          <p className="mt-1.5 max-w-2xl text-balance text-[14px] leading-6 text-white sm:text-[15px]">
-            {current.voiceoverScript}
-          </p>
-        </div>
-
-        <div className="absolute inset-x-0 bottom-0 h-1 bg-white/15">
-          <div
-            className="h-full bg-white/90 transition-[width] duration-200"
-            style={{ width: `${Math.round(progress * 100)}%` }}
-          />
-        </div>
-      </div>
-
-      <div className="px-2 pt-3 sm:hidden">
-        <p className="text-[10px] uppercase tracking-[0.2em] text-white/55">
-          scene 0{index + 1} / 0{playable.length} · {current.title}
-        </p>
-        <p className="mt-1 text-[13px] leading-5 text-white/90">{current.voiceoverScript}</p>
-      </div>
-
-      <div className="flex flex-col gap-3 px-1.5 py-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-2">
-          {playable.map((scene, sceneIndex) => (
-            <button
-              key={scene._id}
-              type="button"
-              onClick={() => selectScene(sceneIndex)}
-              aria-label={`Show scene ${sceneIndex + 1}: ${scene.title}`}
-              className={`relative aspect-video w-20 overflow-hidden rounded-[10px] ring-2 ring-offset-2 ring-offset-[#0e0d0c] transition-all sm:w-24 ${
-                sceneIndex === index
-                  ? "ring-white"
-                  : "opacity-55 ring-transparent hover:opacity-90"
-              }`}
-            >
-              {scene.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={scene.imageUrl} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <span className="flex h-full w-full items-center justify-center bg-white/10 text-[10px] text-white/60">
-                  0{sceneIndex + 1}
-                </span>
-              )}
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-1.5 pb-1 pt-3 text-left text-[9px] uppercase tracking-[0.14em] text-white/90">
-                0{sceneIndex + 1}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+        ) : (
           <button
             type="button"
             onClick={toggle}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-medium text-ink transition-transform hover:-translate-y-0.5"
+            aria-label="Pause the reel"
+            className="absolute inset-0"
+          />
+        )}
+
+        {loading && playing ? (
+          <span className="pointer-events-none absolute right-4 top-4 h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+        ) : null}
+
+        {captions && cue && started ? (
+          <p
+            aria-live="polite"
+            className="pointer-events-none absolute inset-x-4 bottom-4 mx-auto hidden w-fit max-w-[90%] text-balance rounded-xl bg-black/65 px-4 py-2 text-center text-[15px] font-medium leading-6 text-white backdrop-blur-sm sm:block md:text-[17px]"
           >
-            {playing ? (
-              <>
-                <Pause className="h-4 w-4 fill-current" /> pause
-              </>
-            ) : progress > 0 && progress < 1 ? (
-              <>
-                <Play className="h-4 w-4 fill-current" /> resume
-              </>
-            ) : progress >= 1 ? (
-              <>
-                <RotateCcw className="h-4 w-4" /> replay
-              </>
-            ) : (
-              <>
-                <Play className="h-4 w-4 fill-current" /> play the reel
-              </>
-            )}
-          </button>
+            {cue.text}
+          </p>
+        ) : null}
+      </div>
+
+      {captions && started ? (
+        <p
+          className="min-h-[48px] px-3 pt-3 text-[14px] leading-6 text-white/85 sm:hidden"
+          aria-hidden
+        >
+          {cue?.text ?? ""}
+        </p>
+      ) : null}
+
+      {error ? (
+        <p className="px-3 pt-3 text-[13px] text-[#ffb4a6]">{error}</p>
+      ) : null}
+
+      <div className="flex items-center gap-3 px-2 pb-1 pt-3 sm:px-3">
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={playing ? "Pause" : ended ? "Replay" : "Play"}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-transform hover:scale-105 active:scale-95"
+        >
+          {playing ? (
+            <Pause className="h-4 w-4 fill-current" />
+          ) : ended ? (
+            <RotateCcw className="h-4 w-4" />
+          ) : (
+            <Play className="ml-0.5 h-4 w-4 fill-current" />
+          )}
+        </button>
+        <span className="shrink-0 whitespace-nowrap font-mono text-[12px] tabular-nums text-white/70">
+          {clock(globalTime)} / {clock(total)}
+        </span>
+        <div
+          ref={scrubRef}
+          role="slider"
+          tabIndex={0}
+          aria-label="Seek the reel"
+          aria-valuemin={0}
+          aria-valuemax={Math.round(total)}
+          aria-valuenow={Math.round(globalTime)}
+          onPointerDown={(event) => {
+            event.currentTarget.setPointerCapture(event.pointerId);
+            onScrub(event);
+          }}
+          onPointerMove={(event) => {
+            if (event.buttons === 1) {
+              onScrub(event);
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowRight") seekTo((globalTime + 2) / total);
+            if (event.key === "ArrowLeft") seekTo((globalTime - 2) / total);
+          }}
+          className="group/scrub relative flex h-8 flex-1 cursor-pointer items-center gap-1"
+        >
+          {durations.map((duration, i) => {
+            const fill = Math.min(
+              1,
+              Math.max(0, (globalTime - offsets[i]) / duration),
+            );
+            return (
+              <span
+                key={playable[i]._id}
+                className="relative h-1.5 overflow-hidden rounded-full bg-white/15 transition-[height] group-hover/scrub:h-2"
+                style={{ flexGrow: duration, flexBasis: 0 }}
+              >
+                <span
+                  className="absolute inset-y-0 left-0 rounded-full bg-white"
+                  style={{ width: `${fill * 100}%` }}
+                />
+              </span>
+            );
+          })}
+          <span
+            className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white opacity-0 shadow transition-opacity group-hover/scrub:opacity-100"
+            style={{ left: `${progress * 100}%` }}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => setCaptions((value) => !value)}
+          aria-pressed={captions}
+          aria-label="Toggle captions"
+          className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors sm:flex ${
+            captions
+              ? "bg-white/15 text-white"
+              : "text-white/55 hover:text-white"
+          }`}
+        >
+          <Captions className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setMuted((value) => !value)}
+          aria-pressed={muted}
+          aria-label={muted ? "Unmute" : "Mute"}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+        >
+          {muted ? (
+            <VolumeX className="h-4 w-4" />
+          ) : (
+            <Volume2 className="h-4 w-4" />
+          )}
+        </button>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2 px-2 pb-2 pt-2 sm:gap-3 sm:px-3 sm:pb-3">
+        {playable.map((scene, sceneIndex) => {
+          const active = sceneIndex === index;
+          const fill = active
+            ? Math.min(1, time / durations[sceneIndex])
+            : sceneIndex < index
+              ? 1
+              : 0;
+          return (
+            <button
+              key={scene._id}
+              type="button"
+              onClick={() => {
+                setStarted(true);
+                goTo(sceneIndex, 0, playing);
+              }}
+              aria-label={`Scene ${sceneIndex + 1}: ${scene.title}`}
+              aria-current={active}
+              className={`group/thumb flex min-w-0 items-center gap-3 rounded-[14px] p-1.5 text-left transition-colors ${
+                active ? "bg-white/10" : "hover:bg-white/[0.06]"
+              }`}
+            >
+              <span
+                className={`relative aspect-video w-full shrink-0 overflow-hidden rounded-[10px] ring-1 sm:w-24 ${
+                  active ? "ring-white/70" : "ring-white/10"
+                }`}
+              >
+                {scene.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={scene.imageUrl}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                ) : null}
+                <span className="absolute inset-x-0 bottom-0 h-0.5 bg-white/20">
+                  <span
+                    className="block h-full bg-white"
+                    style={{ width: `${fill * 100}%` }}
+                  />
+                </span>
+              </span>
+              <span className="hidden min-w-0 sm:block">
+                <span className="block font-mono text-[11px] text-white/50">
+                  0{sceneIndex + 1}
+                </span>
+                <span className="block truncate text-[13px] capitalize text-white/90">
+                  {sceneLabel(scene.title)}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] px-3 pb-2 pt-3 text-[12px] text-white/55">
+        <span>
+          {carriesAudio(current)
+            ? "Pre-rendered sample reel · motion graphics + local TTS voiceover"
+            : "Hedra clips with the voiceover track played alongside"}
+        </span>
+        <span className="flex items-center gap-1.5">
           {current.videoUrl ? (
             <a
               href={current.videoUrl}
               download
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 px-4 text-[13px] text-white/80 transition-colors hover:border-white/35 hover:text-white"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/15 px-3 text-white/80 transition-colors hover:border-white/40 hover:text-white"
             >
               <Download className="h-3.5 w-3.5" /> clip
             </a>
@@ -208,12 +578,12 @@ export function ReelPlayer({ scenes }: { scenes: ReelScene[] }) {
             <a
               href={current.audioUrl}
               download
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/15 px-4 text-[13px] text-white/80 transition-colors hover:border-white/35 hover:text-white"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/15 px-3 text-white/80 transition-colors hover:border-white/40 hover:text-white"
             >
               <Download className="h-3.5 w-3.5" /> voice
             </a>
           ) : null}
-        </div>
+        </span>
       </div>
     </div>
   );

@@ -1,0 +1,19 @@
+@font-face { font-family: "Inter"; src: url("fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; }
+@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: italic; src: url("fonts/instrument-serif-italic.woff2") format("woff2"); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1280px; height: 720px; overflow: hidden; background: #000; }
+body { font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-feature-settings: "ss01", "cv11"; }
+.stage { position: absolute; inset: 0; overflow: hidden; }
+.cam { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+.abs { position: absolute; }
+.mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; }
+.w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.w > span { display: inline-block; will-change: transform; }
+.fade { position: absolute; inset: 0; pointer-events: none; }
+/* syntax */
+.k { color: #c792ea; } .f { color: #82aaff; } .s { color: #c3e88d; } .p { color: #89ddff; } .c { color: #697d98; } .n { color: #f78c6c; } .v { color: #e8edf5; }
+.light .k { color: #7c3aed; } .light .f { color: #2563eb; } .light .s { color: #15803d; } .light .p { color: #64748b; } .light .c { color: #94a3b8; } .light .n { color: #c2410c; } .light .v { color: #0f172a; }
+.caret { display: inline-block; width: 2px; height: 1.1em; background: currentColor; vertical-align: -0.18em; margin-left: 1px; }

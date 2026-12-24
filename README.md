@@ -6,6 +6,10 @@ Paste a product URL or GitHub repo and get a 3-scene launch video with a storybo
 - **Repo:** https://github.com/MisbahAnsar/LaunchCut
 - **Partner stack:** Convex (schema, queries, mutations, actions, HTTP webhooks, realtime studio), Firecrawl (URL scraping), Hedra (storyboard, cost estimate, image/video/speech jobs)
 
+### Sample reels
+
+The two showcase reels (Convex, HeyKiki) are pre-rendered sample reels made for the landing page, not Hedra output. Each scene is an HTML motion-graphics page in `tools/reels/scenes/`, captured frame by frame at 30fps with Playwright's headless Chromium and encoded with ffmpeg (h264 + AAC). The voiceover is the seeded script from `convex/seed.ts`, read by Kokoro-82M (Apache-2.0) running locally, over a synthesized pad. Run `node tools/reels/render.mjs` (needs ffmpeg and `pip install kokoro-onnx soundfile` with the Kokoro model files in `~/models`) to re-render `public/demo/`. `node tools/verify/site.mjs <url>` checks the hero video, the filmstrip, and both reels in headless Chromium.
+
 ## Convex + Next.js starter
 
 This is a [Convex](https://convex.dev/) project created with [`npm create convex`](https://www.npmjs.com/package/create-convex).

@@ -63,9 +63,10 @@ export function PartnerDrawer({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#6378fd]" /> partner stack
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#6378fd]" />{" "}
+                  partner stack
                 </p>
-                <h2 className="mt-2 font-serif text-3xl lowercase tracking-tight">
+                <h2 className="mt-2 text-3xl font-medium tracking-[-0.02em]">
                   what actually ran
                 </h2>
               </div>
@@ -99,15 +100,25 @@ export function PartnerDrawer({
                   <p className="text-[12.5px] font-medium">{scene.title}</p>
                   <dl className="mt-2 grid grid-cols-[78px_1fr] gap-x-2 gap-y-1 font-mono text-[10.5px] text-muted-foreground">
                     <dt>image job</dt>
-                    <dd className="truncate text-foreground/70">{scene.imageJobId ?? "—"}</dd>
+                    <dd className="truncate text-foreground/70">
+                      {scene.imageJobId ?? "—"}
+                    </dd>
                     <dt>image asset</dt>
-                    <dd className="truncate text-foreground/70">{scene.imageAssetId ?? "—"}</dd>
+                    <dd className="truncate text-foreground/70">
+                      {scene.imageAssetId ?? "—"}
+                    </dd>
                     <dt>video job</dt>
-                    <dd className="truncate text-foreground/70">{scene.videoJobId ?? "—"}</dd>
+                    <dd className="truncate text-foreground/70">
+                      {scene.videoJobId ?? "—"}
+                    </dd>
                     <dt>video asset</dt>
-                    <dd className="truncate text-foreground/70">{scene.videoAssetId ?? "—"}</dd>
+                    <dd className="truncate text-foreground/70">
+                      {scene.videoAssetId ?? "—"}
+                    </dd>
                     <dt>voice job</dt>
-                    <dd className="truncate text-foreground/70">{scene.audioJobId ?? "—"}</dd>
+                    <dd className="truncate text-foreground/70">
+                      {scene.audioJobId ?? "—"}
+                    </dd>
                   </dl>
                 </div>
               ))}

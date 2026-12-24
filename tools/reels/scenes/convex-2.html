@@ -1,0 +1,176 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../base.css">
+<style>
+.stage { background: radial-gradient(70% 60% at 50% 0%, #fffaf0 0%, rgba(255,250,240,0) 70%), #f4ecdd; }
+.dots { position: absolute; inset: -400px; background-image: radial-gradient(rgba(16,32,51,0.13) 1.1px, transparent 1.2px); background-size: 22px 22px; }
+.editor { position: absolute; left: 240px; top: 170px; width: 800px; height: 380px; border-radius: 18px; background: #0e1824; box-shadow: 0 0 0 1px rgba(255,255,255,0.06) inset, 0 50px 100px -40px rgba(16,32,51,0.6); overflow: hidden; }
+.ebar { height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.ebar i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.tab { margin-left: 18px; height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 14px; color: #dbe6f3; font-size: 13px; background: rgba(255,255,255,0.05); border-bottom: 2px solid #f3b01c; }
+.tab small { color: #697d98; }
+pre.code { padding: 22px 26px; font-size: 19px; line-height: 1.62; color: #e8edf5; white-space: pre; }
+.ln { color: #3d5068; display: inline-block; width: 26px; margin-right: 18px; text-align: right; }
+.win { position: absolute; top: 70px; width: 570px; height: 452px; border-radius: 18px; background: #fffdf9; box-shadow: 0 0 0 1px rgba(16,32,51,0.08), 0 40px 80px -40px rgba(16,32,51,0.45); overflow: hidden; }
+.wbar { height: 40px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #f3ede2; border-bottom: 1px solid #e6dccb; }
+.wbar i { width: 10px; height: 10px; border-radius: 50%; display: block; background: #d9cdb8; }
+.url { flex: 1; margin: 0 10px 0 12px; height: 24px; border-radius: 8px; background: #fff; display: flex; align-items: center; padding: 0 10px; font-size: 11.5px; color: #6f6656; border: 1px solid #ebe2d2; }
+.tabname { font-size: 11px; font-weight: 600; color: #8a7d66; letter-spacing: 0.08em; text-transform: uppercase; }
+.app { padding: 18px 20px; position: relative; height: 412px; }
+.apph { display: flex; align-items: center; justify-content: space-between; }
+.apph h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: #102033; }
+.apph h3 small { font-size: 12px; font-weight: 500; color: #8a98aa; margin-left: 8px; letter-spacing: 0; }
+.btn { height: 30px; padding: 0 12px; border-radius: 9px; background: #102033; color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.hook { margin-top: 8px; display: inline-flex; font-size: 11px; color: #5b6b80; background: #eef2f7; border-radius: 6px; padding: 3px 8px; }
+.list { position: absolute; left: 20px; right: 20px; top: 98px; bottom: 10px; }
+.item { position: absolute; left: 0; right: 0; height: 50px; border-radius: 12px; background: #fff; border: 1px solid #ece4d6; display: flex; align-items: center; gap: 12px; padding: 0 14px; }
+.item .ck { width: 18px; height: 18px; border-radius: 50%; border: 1.8px solid #c9bfae; flex: none; display: flex; align-items: center; justify-content: center; }
+.item .ck.on { background: #18a865; border-color: #18a865; }
+.item .tt { flex: 1; font-size: 15px; font-weight: 500; color: #102033; }
+.item .tg { font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 99px; }
+.item .av { width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.synced { position: absolute; right: 20px; top: 62px; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #11804b; background: #e3f6ec; border-radius: 99px; padding: 4px 10px; }
+.server { position: absolute; left: 640px; top: 612px; transform: translateX(-50%); height: 44px; padding: 0 18px 0 10px; border-radius: 99px; background: #102033; color: #fff; font-size: 14px; display: flex; align-items: center; gap: 10px; box-shadow: 0 20px 40px -20px rgba(16,32,51,0.7); white-space: nowrap; }
+.server b { font-weight: 600; } .server .mono { font-size: 12.5px; color: #9fb3cc; }
+.server .pulse { width: 26px; height: 26px; border-radius: 50%; background: #f3b01c; display: flex; align-items: center; justify-content: center; }
+svg.wires { position: absolute; inset: 0; }
+.cursor { position: absolute; left: 0; top: 0; width: 26px; height: 26px; }
+.input { position: absolute; left: 20px; right: 20px; top: 98px; height: 50px; border-radius: 12px; border: 1.5px solid #4c8dff; background: #fff; box-shadow: 0 0 0 4px rgba(76,141,255,0.15); font-size: 14px; display: flex; align-items: center; padding: 0 16px; color: #102033; font-weight: 500; }
+.title { position: absolute; left: 0; right: 0; top: 28px; text-align: center; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; color: #102033; }
+.title .serif { font-style: italic; font-size: 28px; color: #3c6db0; }
+</style></head>
+<body>
+<div class="stage">
+  <div class="cam" id="cam">
+    <div class="dots" id="dots"></div>
+    <svg class="wires" width="1280" height="720" id="wires">
+      <path id="wa" d="M337 522 C 337 580, 560 600, 620 612" fill="none" stroke="#102033" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="5 6"/>
+      <path id="wb" d="M943 522 C 943 580, 720 600, 660 612" fill="none" stroke="#102033" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="5 6"/>
+      <circle id="pa" r="6" fill="#4c8dff"/><circle id="pb" r="6" fill="#4c8dff"/><circle id="pc" r="6" fill="#4c8dff"/>
+    </svg>
+    <div class="win" id="winA" style="left: 52px"></div>
+    <div class="win" id="winB" style="left: 658px"></div>
+    <div class="server" id="server"><span class="pulse"><svg width="14" height="14" viewBox="0 0 24 24" fill="#102033"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><b>convex</b><span class="mono">query tasks.list · subscribed ×2</span></div>
+    <div class="editor" id="editor">
+      <div class="ebar"><i style="background:#ff6058"></i><i style="background:#ffbd2e"></i><i style="background:#28c840"></i><div class="tab">tasks.ts <small>convex/</small></div></div>
+      <pre class="code mono" id="code"></pre>
+    </div>
+    <svg class="cursor" id="cursor" viewBox="0 0 26 26"><path d="M4 2 L4 21 L9 16.5 L12.6 24 L16 22.4 L12.5 15 L19.5 15 Z" fill="#102033" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="fade" id="fade" style="background:#f4ecdd"></div>
+</div>
+<template id="wtpl">
+  <div class="wbar"><i></i><i></i><i></i><div class="url">localhost:3000/tasks</div><span class="tabname"></span></div>
+  <div class="app"><div class="apph"><h3>Tasks <small class="count">4 open</small></h3><span class="btn">+ New task</span></div><span class="hook mono">useQuery(api.tasks.list)</span>
+    <span class="synced"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#11804b" stroke-width="3.4" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg>in sync</span>
+    <div class="list"></div><div class="input"><span class="typed"></span><span class="caret" style="background:#4c8dff"></span></div></div>
+</template>
+<script src="../lib.js"></script>
+<script>
+const { p, keys, $, $$, css, cue, typed, codeLength, lerp } = R;
+const CODE = [
+  ["k", "import"], ["v", " { "], ["f", "query"], ["v", " } "], ["k", "from"], ["s", ' "./_generated/server"'], ["p", ";\n\n"],
+  ["k", "export const"], ["v", " list "], ["p", "= "], ["f", "query"], ["p", "({\n"],
+  ["v", "  handler"], ["p", ": "], ["k", "async"], ["p", " ("], ["v", "ctx"], ["p", ") => {\n"],
+  ["k", "    return await"], ["v", " ctx.db."], ["f", "query"], ["p", "("], ["s", '"tasks"'], ["p", ")."], ["f", "collect"], ["p", "();\n"],
+  ["p", "  },\n});"],
+];
+const PRE = 46;
+const ITEMS = [
+  ["Design the onboarding flow", "#e6efff", "#2f6fe4", "design", "#4c8dff", "MC", true],
+  ["Write the changelog", "#fdf0dc", "#b7791f", "docs", "#f2a541", "LP", false],
+  ["Review the pricing page", "#efe7ff", "#7c3aed", "growth", "#a66cff", "AR", false],
+  ["Fix the signup email", "#ffe8e5", "#c2410c", "bug", "#ef6a5a", "SO", false],
+];
+const NEWITEM = ["Ship the launch video", "#e3f6ec", "#11804b", "launch", "#18a865", "NK", false];
+const wins = ["#winA", "#winB"].map((sel, w) => {
+  const el = $(sel);
+  el.appendChild($("#wtpl").content.cloneNode(true));
+  $(".tabname", el).textContent = w ? "tab b" : "tab a";
+  const list = $(".list", el);
+  const items = [...ITEMS, NEWITEM].map((it) => {
+    const d = document.createElement("div");
+    d.className = "item";
+    d.innerHTML = `<span class="ck ${it[6] ? "on" : ""}">${it[6] ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg>' : ""}</span><span class="tt">${it[0]}</span><span class="tg" style="background:${it[1]};color:${it[2]}">${it[3]}</span><span class="av" style="background:${it[4]}">${it[5]}</span>`;
+    list.appendChild(d);
+    return d;
+  });
+  return { el, items, input: $(".input", el), typed: $(".typed", el), count: $(".count", el), synced: $(".synced", el), btn: $(".btn", el) };
+});
+function pathPoint(id, k) {
+  const path = $(id);
+  const L = path.getTotalLength();
+  return path.getPointAtLength(L * k);
+}
+window.__poster = (cue(2).start + cue(2).end) / 2 + 0.6;
+window.__seek = (t) => {
+  const c1 = cue(1).start, c2 = cue(2).start, e2 = cue(2).end;
+  const D = window.__duration || 9;
+  css($("#fade"), { opacity: 1 - p(t, 0, 0.5) });
+  // editor typing
+  const n = PRE + (codeLength(CODE) - PRE) * p(t, 0.55, c1 + 0.1, "linear");
+  const caret = Math.floor(t * 2.2) % 2 === 0 ? '<span class="caret" style="background:#f3b01c"></span>' : "";
+  const lines = (typed(CODE, n) + (t < c1 + 0.4 ? caret : "")).split("\n");
+  $("#code").innerHTML = lines.map((l, i) => `<span class="ln">${i + 1}</span>${l}`).join("\n");
+  const ek = p(t, c1 - 0.05, c1 + 0.75, "inOutQuint");
+  css($("#editor"), { transform: `translate3d(${lerp(0, 0, ek)}px, ${lerp(0, 420, ek)}px, 0) scale(${lerp(1, 0.6, ek)}) rotate(${lerp(0, -3, ek)}deg)`, opacity: 1 - p(t, c1 + 0.35, c1 + 0.75) });
+  // mutation flow
+  const tClick = c2 + 0.35;
+  const tType0 = tClick + 0.15, tType1 = tClick + 0.95;
+  const tSend = tType1 + 0.12;
+  const tA = tSend + 0.3, tB = tA + 0.32;
+  const tLand = tB;
+  // camera
+  const s = keys(t, [[0, 1.12], [c1 - 0.05, 1.2, "inOut"], [c1 + 0.8, 0.98, "inOutQuint"], [c2 + 0.2, 1.0, "inOut"], [tLand + 0.3, 1.12, "inOut"], [D, 0.99, "inOut"]]);
+  const y = keys(t, [[0, 10], [c1 - 0.05, 0, "inOut"], [c1 + 0.8, -14, "inOutQuint"], [c2 + 0.2, -14], [tLand + 0.3, 30, "inOut"], [D, -6, "inOut"]]);
+  css($("#cam"), { transform: `translate3d(0, ${y}px, 0) scale(${s})` });
+  css($("#dots"), { transform: `translate3d(${-t * 6}px, ${-t * 4}px, 0)` });
+  // windows rise
+  wins.forEach((w, i) => {
+    const k = p(t, c1 + 0.1 + i * 0.08, c1 + 0.9 + i * 0.08, "outQuint");
+    css(w.el, { opacity: k, transform: `translate3d(0, ${(1 - k) * 60}px, 0) scale(${0.94 + 0.06 * k})` });
+  });
+  css($("#server"), { opacity: p(t, c1 + 0.5, c1 + 0.9), transform: `translateX(-50%) translateY(${(1 - p(t, c1 + 0.5, c1 + 1, "outQuint")) * 20}px)` });
+  const wk = p(t, c1 + 0.6, c1 + 1.2, "out");
+  $$("#wa, #wb").forEach((pth) => css(pth, { opacity: wk, strokeDashoffset: -t * 18 }));
+  // cursor
+  const cx = keys(t, [[0, 560], [c2 - 0.3, 560], [tClick - 0.05, 512, "inOutQuint"], [tType1 + 0.2, 512], [D, 470, "inOut"]]);
+  const cy = keys(t, [[0, 760], [c2 - 0.3, 520], [tClick - 0.05, 142, "inOutQuint"], [tType1 + 0.2, 142], [D, 240, "inOut"]]);
+  const press = t > tClick - 0.05 && t < tClick + 0.12 ? 0.86 : 1;
+  css($("#cursor"), { transform: `translate3d(${cx}px, ${cy}px, 0) scale(${press})`, opacity: p(t, c2 - 0.4, c2 - 0.1) });
+  wins.forEach((w, wi) => {
+    const isA = wi === 0;
+    const inputOn = isA && t >= tClick && t < tSend;
+    css(w.input, { opacity: inputOn ? 1 : 0 });
+    w.typed.textContent = isA ? NEWITEM[0].slice(0, Math.floor(NEWITEM[0].length * p(t, tType0, tType1, "linear"))) : "";
+    css(w.btn, { transform: `scale(${isA && t > tClick - 0.05 && t < tClick + 0.12 ? 0.94 : 1})` });
+    const landK = p(t, tLand, tLand + 0.65, "outQuint");
+    const order = t >= tLand ? [4, 0, 1, 2, 3] : [0, 1, 2, 3];
+    w.items.forEach((d, idx) => {
+      const appear = p(t, c1 + 0.5 + idx * 0.09 + wi * 0.04, c1 + 1.1 + idx * 0.09 + wi * 0.04, "outQuint");
+      const rank = order.indexOf(idx);
+      if (idx === 4) {
+        const glow = Math.max(0, 1 - (t - tLand - 0.5) / 1.6);
+        css(d, { opacity: landK, transform: `translate3d(${(1 - landK) * -40}px, 0, 0) scale(${0.96 + 0.04 * landK})`, top: "0px", boxShadow: `0 0 0 ${2 * glow}px rgba(76,141,255,${0.9 * glow}), 0 12px 30px -16px rgba(76,141,255,${0.8 * glow})` });
+      } else {
+        const inK = isA ? p(t, tClick, tClick + 0.3, "outQuint") * (t < tSend ? 1 : 0) : 0;
+        const yy = (rank >= 0 ? rank : idx) * 58 + (t < tLand ? 58 * inK : 0);
+        const shift = t >= tLand ? 58 * (1 - landK) : 0;
+        css(d, { opacity: appear, top: `${yy - shift}px`, transform: `translate3d(0, ${(1 - appear) * 16}px, 0)` });
+      }
+    });
+    w.count.textContent = t >= tLand ? "5 open" : "4 open";
+    const sk = t >= tLand ? Math.max(0, 1 - Math.abs(t - tLand - 0.35) / 0.9) : 0;
+    css(w.synced, { opacity: p(t, c1 + 1.0, c1 + 1.4), transform: `scale(${1 + 0.12 * sk})`, boxShadow: `0 0 0 ${6 * sk}px rgba(24,168,101,${0.18 * sk})` });
+  });
+  // pulses
+  const ka = p(t, tSend, tA, "inOut");
+  const pa = pathPoint("#wa", ka);
+  css($("#pa"), { opacity: t > tSend && t < tA + 0.05 ? 1 : 0 });
+  $("#pa").setAttribute("cx", pa.x); $("#pa").setAttribute("cy", pa.y);
+  const kb = p(t, tA, tB, "inOut");
+  const pb = pathPoint("#wa", 1 - kb), pc = pathPoint("#wb", 1 - kb);
+  [["#pb", pb], ["#pc", pc]].forEach(([id, pt]) => { css($(id), { opacity: t > tA && t < tB + 0.05 ? 1 : 0 }); $(id).setAttribute("cx", pt.x); $(id).setAttribute("cy", pt.y); });
+  const sp = t > tA - 0.1 ? Math.max(0, 1 - Math.abs(t - tA) / 0.35) : 0;
+  css($("#server"), { boxShadow: `0 20px 40px -20px rgba(16,32,51,0.7), 0 0 0 ${8 * sp}px rgba(243,176,28,${0.35 * sp})` });
+};
+</script></body></html>

@@ -1,23 +1,40 @@
-import type { Metadata } from "next";
-import { Geist, Newsreader } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Instrument_Serif, JetBrains_Mono, Outfit } from "next/font/google";
 import ConvexClientProvider from "@/components/ConvexClientProvider";
 import "./globals.css";
 
-const geist = Geist({
-  variable: "--font-geist-sans",
+const outfit = Outfit({
+  variable: "--font-outfit",
   subsets: ["latin"],
 });
 
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
+const instrument = Instrument_Serif({
+  variable: "--font-instrument",
   subsets: ["latin"],
+  weight: "400",
   style: ["normal", "italic"],
 });
 
+const mono = JetBrains_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
-  title: "LaunchCut — paste a link. get a launch video.",
+  metadataBase: new URL("https://launchcut-ashy.vercel.app"),
+  title: "LaunchCut — paste a link, get a launch video",
   description:
-    "Paste a product URL or GitHub repo and get a three-scene launch video with storyboard, upfront cost estimate, and voiceover.",
+    "Paste a product URL or GitHub repo and get a three-scene launch video with a storyboard, an upfront cost estimate, and voiceover.",
+  openGraph: {
+    title: "LaunchCut — paste a link, get a launch video",
+    description:
+      "Three scenes, priced before anything runs, with voiceover. Built on Convex, Firecrawl and Hedra.",
+    images: ["/demo/hero-montage.jpg"],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f9f7f1",
 };
 
 export default function RootLayout({
@@ -27,7 +44,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body className={`${geist.variable} ${newsreader.variable} font-sans`}>
+      <body
+        className={`${outfit.variable} ${instrument.variable} ${mono.variable} font-sans`}
+      >
         <ConvexClientProvider>{children}</ConvexClientProvider>
       </body>
     </html>

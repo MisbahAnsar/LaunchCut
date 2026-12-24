@@ -12,10 +12,14 @@ export default function ProjectPage({
 }) {
   const { id } = use(params);
   return (
-    <div className="min-h-screen">
+    <div className="relative min-h-screen overflow-x-clip">
+      <div
+        className="glow-hero pointer-events-none absolute inset-x-0 top-0 h-[600px]"
+        aria-hidden
+      />
       <SiteHeader compact />
-      <main className="mx-auto max-w-shell px-4 pb-20 pt-8 sm:px-6">
-        <div className="shadow-lift mt-2 rounded-[26px] border border-black/[0.07] bg-[#fbf9f5] p-4 sm:p-6 md:p-10">
+      <main className="relative mx-auto max-w-shell px-4 pb-20 pt-6 sm:px-6">
+        <div className="shadow-frame rounded-[28px] bg-[#fbfaf6] p-3 sm:p-6 md:p-10">
           <Studio projectId={id as Id<"projects">} />
         </div>
       </main>

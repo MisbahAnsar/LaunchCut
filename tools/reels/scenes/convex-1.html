@@ -1,0 +1,191 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../base.css">
+<style>
+.stage { background: radial-gradient(60% 70% at 12% 8%, rgba(255,226,196,0.75) 0%, rgba(255,226,196,0) 60%), linear-gradient(180deg, #eef6ff 0%, #e2edf8 58%, #d9e5f2 72%); }
+.beam { position: absolute; top: -200px; width: 260px; height: 1200px; background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 100%); transform: rotate(24deg); filter: blur(6px); }
+.desk { position: absolute; left: -1400px; right: -1400px; top: 548px; height: 400px; background: linear-gradient(180deg, #f3ebdd 0%, #eadfcc 40%, #e2d4bd 100%); box-shadow: 0 -1px 0 rgba(255,255,255,0.9), 0 -30px 60px -30px rgba(16,32,51,0.18) inset; }
+.laptop { position: absolute; left: 250px; top: 66px; width: 780px; }
+.screen { position: relative; width: 780px; height: 486px; background: #0b1420; border-radius: 22px 22px 6px 6px; padding: 14px 14px 16px; box-shadow: 0 0 0 1.5px #2a3546 inset, 0 40px 80px -40px rgba(16,32,51,0.55); }
+.notchcam { position: absolute; top: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #1c2a3b; }
+.display { position: relative; width: 100%; height: 100%; border-radius: 6px; overflow: hidden; background: #f7f9fc; }
+.base { position: relative; margin: 0 -56px; height: 20px; background: linear-gradient(180deg, #dfe4ea 0%, #c4cbd4 60%, #a9b1bb 100%); border-radius: 2px 2px 14px 14px; }
+.base::before { content: ""; position: absolute; left: 50%; top: 0; width: 120px; height: 7px; margin-left: -60px; background: #b6bec8; border-radius: 0 0 8px 8px; }
+.shadow { position: absolute; left: 180px; top: 566px; width: 920px; height: 40px; background: radial-gradient(50% 50% at 50% 50%, rgba(40,30,15,0.28), rgba(40,30,15,0)); }
+/* app */
+.side { position: absolute; left: 0; top: 0; bottom: 0; width: 148px; background: #eef2f7; border-right: 1px solid #e1e7ef; padding: 16px 12px; }
+.brandmark { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #102033; }
+.brandmark i { width: 18px; height: 18px; border-radius: 6px; background: linear-gradient(135deg, #102033, #3a5a85); display: block; }
+.nav { margin-top: 18px; display: grid; gap: 4px; }
+.nav div { font-size: 11px; color: #5b6b80; padding: 6px 8px; border-radius: 7px; display: flex; gap: 8px; align-items: center; }
+.nav div b { width: 10px; height: 10px; border-radius: 3px; background: #c8d3e1; display: block; }
+.nav .on { background: #fff; color: #102033; font-weight: 600; box-shadow: 0 1px 2px rgba(16,32,51,0.08); }
+.nav .on b { background: #102033; }
+.main { position: absolute; left: 148px; right: 0; top: 0; bottom: 0; padding: 16px 18px; }
+.top { display: flex; align-items: center; justify-content: space-between; }
+.top h3 { font-size: 16px; font-weight: 600; color: #102033; letter-spacing: -0.01em; }
+.live { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; color: #11804b; background: #e3f6ec; padding: 4px 9px; border-radius: 99px; margin-left: 10px; vertical-align: 2px; }
+.live i { width: 6px; height: 6px; border-radius: 50%; background: #18a865; display: block; }
+.search { width: 150px; height: 26px; border-radius: 8px; background: #fff; border: 1px solid #e3e8ef; font-size: 10px; color: #9aa7b8; display: flex; align-items: center; padding: 0 10px; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.kpi { background: #fff; border: 1px solid #e6ebf2; border-radius: 12px; padding: 11px 12px; position: relative; overflow: hidden; }
+.kpi p { font-size: 10px; color: #6b7a8f; }
+.kpi h4 { font-size: 22px; font-weight: 600; color: #102033; margin-top: 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.kpi .delta { position: absolute; right: 10px; top: 10px; font-size: 10px; font-weight: 600; color: #11804b; background: #e3f6ec; padding: 2px 6px; border-radius: 99px; }
+.kpi .flash { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(76,141,255,0.0), rgba(76,141,255,0.16), rgba(76,141,255,0)); }
+.grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; margin-top: 10px; }
+.card { background: #fff; border: 1px solid #e6ebf2; border-radius: 12px; padding: 11px 12px; height: 296px; position: relative; overflow: hidden; }
+.card h5 { font-size: 11px; font-weight: 600; color: #102033; display: flex; justify-content: space-between; }
+.card h5 span { font-weight: 500; color: #8a98aa; }
+svg.chart { position: absolute; left: 0; right: 0; bottom: 0; }
+.rows { position: absolute; left: 10px; right: 10px; top: 34px; bottom: 6px; overflow: hidden; }
+.row { position: absolute; left: 0; right: 0; height: 40px; display: flex; align-items: center; gap: 9px; padding: 0 6px; border-radius: 9px; }
+.row .av { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #fff; flex: none; }
+.row .who { flex: 1; min-width: 0; }
+.row .who b { display: block; font-size: 10.5px; font-weight: 600; color: #102033; }
+.row .who span { display: block; font-size: 9.5px; color: #8392a6; }
+.row .amt { font-size: 11px; font-weight: 600; color: #102033; font-variant-numeric: tabular-nums; }
+.row .when { font-size: 9px; color: #18a865; font-weight: 600; width: 46px; text-align: right; }
+/* overlay type */
+.type { position: absolute; left: 92px; top: 214px; width: 520px; color: #102033; }
+.type .l { font-size: 76px; line-height: 1.02; font-weight: 600; letter-spacing: -0.045em; }
+.type .l2 { font-size: 76px; line-height: 1.02; font-weight: 600; letter-spacing: -0.045em; margin-top: 6px; }
+.type .l3 { font-family: "Instrument Serif"; font-style: italic; font-size: 82px; line-height: 1; letter-spacing: -0.02em; color: #3c6db0; font-weight: 400; }
+.chip { position: absolute; left: 92px; top: 150px; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px 0 8px; border-radius: 99px; background: rgba(255,255,255,0.85); border: 1px solid rgba(16,32,51,0.08); font-size: 16px; font-weight: 500; color: #102033; box-shadow: 0 10px 30px -18px rgba(16,32,51,0.5); }
+.chip .ic { width: 28px; height: 28px; border-radius: 50%; background: #102033; display: flex; align-items: center; justify-content: center; position: relative; }
+.strike { position: absolute; left: 3px; top: 13px; height: 2.6px; width: 23px; background: #ff6a5c; border-radius: 2px; transform-origin: 0 50%; transform: rotate(-35deg) translate(1px, 6px); }
+.vig { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,0) 60%, rgba(16,32,51,0.18) 100%); pointer-events: none; }
+</style></head>
+<body>
+<div class="stage">
+  <div class="cam" id="cam">
+    <div class="beam" id="b1" style="left: 80px"></div>
+    <div class="beam" id="b2" style="left: 420px; width: 140px; opacity: 0.7"></div>
+    <div class="desk"></div>
+    <div class="shadow"></div>
+    <div class="laptop" id="laptop">
+      <div class="screen"><div class="notchcam"></div>
+        <div class="display">
+          <div class="side">
+            <div class="brandmark"><i></i>Northwind</div>
+            <div class="nav"><div class="on"><b></b>Orders</div><div><b></b>Customers</div><div><b></b>Inventory</div><div><b></b>Payouts</div><div><b></b>Settings</div></div>
+          </div>
+          <div class="main">
+            <div class="top"><h3>Orders today <span class="live"><i id="dot"></i>Live</span></h3><div class="search">Search orders…</div></div>
+            <div class="kpis">
+              <div class="kpi"><div class="flash" id="f0"></div><p>Revenue</p><h4 id="rev">$48,210</h4><span class="delta" id="d0">+12.4%</span></div>
+              <div class="kpi"><div class="flash" id="f1"></div><p>Orders</p><h4 id="ord">312</h4><span class="delta">+8</span></div>
+              <div class="kpi"><div class="flash" id="f2"></div><p>Active now</p><h4 id="act">1,284</h4><span class="delta" style="color:#3c6db0;background:#e6efff">live</span></div>
+            </div>
+            <div class="grid2">
+              <div class="card"><h5>Revenue, last hour <span>updates as it happens</span></h5>
+                <svg class="chart" width="330" height="250" viewBox="0 0 330 250">
+                  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c8dff" stop-opacity="0.28"/><stop offset="1" stop-color="#4c8dff" stop-opacity="0"/></linearGradient></defs>
+                  <g stroke="#eef2f7" stroke-width="1"><line x1="0" x2="330" y1="60" y2="60"/><line x1="0" x2="330" y1="120" y2="120"/><line x1="0" x2="330" y1="180" y2="180"/></g>
+                  <path id="area" fill="url(#g)"/><path id="line" fill="none" stroke="#2f6fe4" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+                  <circle id="tip" r="4.5" fill="#2f6fe4" stroke="#fff" stroke-width="2"/><circle id="tipring" r="10" fill="none" stroke="#2f6fe4" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <div class="card"><h5>Recent orders <span>newest first</span></h5><div class="rows" id="rows"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="base"></div>
+    </div>
+  </div>
+  <div class="chip" id="chip"><span class="ic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg><span class="strike" id="strike"></span></span>reload button, retired</div>
+  <div class="type" id="type"><div class="l" id="t1">No refresh.</div><div class="l2" id="t2">No waiting</div><div class="l3" id="t3">for a reload.</div></div>
+  <div class="vig"></div>
+  <div class="fade" id="fade" style="background:#eef6ff"></div>
+</div>
+<script src="../lib.js"></script>
+<script>
+const { p, keys, $, css, cue, fmt, kinetic, lerp, clamp } = R;
+const COLORS = ["#4c8dff", "#f2a541", "#18a865", "#a66cff", "#ef6a5a", "#2bb3c0", "#102033", "#e58bb5"];
+const START = [["Maya Chen", "Annual plan", 240], ["Leo Park", "Starter seat", 49], ["Ana Ruiz", "Team plan", 180], ["Sam Ode", "Add-on", 29], ["Ivy Lane", "Starter seat", 49]];
+const NEW = [["Noah Kim", "Team plan", 180], ["Zoe Hart", "Annual plan", 240], ["Eli Ford", "Add-on", 29], ["Mia Sato", "Team plan", 180], ["Kai Moss", "Starter seat", 49], ["Rae Quinn", "Annual plan", 240]];
+const DUR = window.__duration || 9;
+const ARRIVE = NEW.map((_, i) => 1.25 + i * ((DUR - 2.2) / NEW.length));
+const rowsEl = $("#rows");
+const all = [...START.map((r, i) => ({ r, at: -10 - i })), ...NEW.map((r, i) => ({ r, at: ARRIVE[i] }))];
+all.forEach((o, i) => {
+  const el = document.createElement("div");
+  el.className = "row";
+  const initials = o.r[0].split(" ").map((s) => s[0]).join("");
+  el.innerHTML = `<span class="av" style="background:${COLORS[i % COLORS.length]}">${initials}</span><span class="who"><b>${o.r[0]}</b><span>${o.r[1]}</span></span><span class="amt">$${o.r[2]}</span><span class="when">just now</span>`;
+  rowsEl.appendChild(el);
+  o.el = el;
+});
+const base = Array.from({ length: 22 }, (_, i) => 120 + Math.sin(i * 0.9) * 26 + Math.sin(i * 0.37) * 18 - i * 2.2);
+const pts = [...base, 70, 82, 58, 64, 46, 52];
+function chart(t) {
+  const arrived = ARRIVE.filter((a) => t >= a).length;
+  const last = ARRIVE[arrived - 1] ?? -10;
+  const k = p(t, last, last + 0.7, "outQuint");
+  const n = 22 + arrived - 1 + k;
+  const step = 330 / 20;
+  const shift = (n - 21) * step;
+  let d = "";
+  let tip = [0, 0];
+  const count = Math.ceil(n);
+  for (let i = 0; i <= count && i < pts.length; i++) {
+    let y = pts[i];
+    if (i === count && count > n) y = lerp(pts[i - 1], pts[i], n - (count - 1));
+    const x = (i === count ? n : i) * step - shift;
+    d += (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+    tip = [x, y];
+  }
+  $("#line").setAttribute("d", d);
+  $("#area").setAttribute("d", d + `L${tip[0]} 250 L${-shift} 250 Z`);
+  $("#tip").setAttribute("cx", tip[0]); $("#tip").setAttribute("cy", tip[1]);
+  const ring = (t * 1.2) % 1;
+  $("#tipring").setAttribute("cx", tip[0]); $("#tipring").setAttribute("cy", tip[1]);
+  $("#tipring").setAttribute("r", 5 + ring * 12); $("#tipring").setAttribute("opacity", (1 - ring) * 0.6);
+}
+window.__poster = cue(1).start + 0.9;
+window.__seek = (t) => {
+  const c1 = cue(1).start, c2 = cue(2).start;
+  css($("#fade"), { opacity: 1 - p(t, 0, 0.6, "out") });
+  const s = keys(t, [[0, 0.93], [c1 - 0.35, 1.34, "inOut"], [c1 + 0.45, 0.9, "inOutQuint"], [DUR, 0.94, "inOut"]]);
+  const x = keys(t, [[0, 0], [c1 - 0.35, 30, "inOut"], [c1 + 0.45, 268, "inOutQuint"], [DUR, 276, "linear"]]);
+  const y = keys(t, [[0, 26], [c1 - 0.35, 70, "inOut"], [c1 + 0.45, 18, "inOutQuint"], [DUR, 10, "linear"]]);
+  css($("#cam"), { transform: `translate3d(${x}px, ${y}px, 0) scale(${s})` });
+  css($("#b1"), { transform: `translateX(${t * 14}px) rotate(24deg)` });
+  css($("#b2"), { transform: `translateX(${t * 9}px) rotate(24deg)` });
+  css($("#dot"), { opacity: 0.45 + 0.55 * Math.abs(Math.cos(t * 2.6)) });
+  // orders
+  const arrived = ARRIVE.filter((a) => t >= a).length;
+  let rev = 48210, ord = 312;
+  NEW.forEach((r, i) => {
+    const k = p(t, ARRIVE[i], ARRIVE[i] + 0.55, "out");
+    rev += r[2] * k; ord += k;
+  });
+  $("#rev").textContent = "$" + fmt(Math.round(rev));
+  $("#ord").textContent = fmt(Math.round(ord));
+  $("#act").textContent = fmt(1284 + Math.round(Math.sin(t * 1.3) * 3 + t * 1.4));
+  [0, 1].forEach((i) => {
+    const last = ARRIVE.filter((a) => t >= a).pop() ?? -10;
+    const k = p(t, last, last + 0.9, "linear");
+    css($("#f" + i), { transform: `translateX(${-100 + k * 200}%)`, opacity: k > 0 && k < 1 ? 1 : 0 });
+  });
+  const visible = all.filter((o) => t >= o.at).sort((a, b) => b.at - a.at);
+  all.forEach((o) => { if (t < o.at) css(o.el, { opacity: 0 }); });
+  visible.forEach((o, rank) => {
+    const k = p(t, o.at, o.at + 0.6, "outQuint");
+    const yy = rank * 42 - (rank === 0 ? (1 - k) * 30 : 0) + (rank > 0 ? -42 * (1 - p(t, visible[0].at, visible[0].at + 0.6, "outQuint")) : 0);
+    const glow = o.at > 0 ? Math.max(0, 1 - (t - o.at) / 1.6) : 0;
+    css(o.el, { opacity: rank === 0 ? k : 1, transform: `translateY(${yy}px)`, background: `rgba(76,141,255,${0.14 * glow})` });
+    css(o.el.querySelector(".when"), { opacity: o.at > 0 ? 1 : 0 });
+  });
+  chart(t);
+  // type
+  css($("#type"), { opacity: t > c1 - 0.2 ? 1 : 0 });
+  kinetic($("#t1"), t, c1 - 0.05, 0.08, 0.7);
+  kinetic($("#t2"), t, c2 - 0.05, 0.08, 0.7);
+  kinetic($("#t3"), t, c2 + 0.45, 0.08, 0.8);
+  css($("#t1"), { opacity: 1 - 0.65 * p(t, c2 - 0.1, c2 + 0.4) });
+  const ck = p(t, c1 + 0.2, c1 + 0.8, "outBack");
+  css($("#chip"), { opacity: p(t, c1 + 0.2, c1 + 0.6), transform: `translateY(${(1 - ck) * 14}px) scale(${0.9 + 0.1 * ck})` });
+  css($("#strike"), { transform: `rotate(-38deg) translate(-1px, 0) scaleX(${p(t, c1 + 0.75, c1 + 1.1, "out")})`, left: "3px", top: "13px" });
+};
+</script></body></html>
