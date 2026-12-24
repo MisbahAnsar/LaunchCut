@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** glm-5.3, gpt-image-2, kling-25-turbo, elevenlabs-multilingual-v2
 - **Started:** 2026-12-22T21:58:33Z
-- **Last updated:** 2026-12-24T15:45:00Z
+- **Last updated:** 2026-12-24T17:36:53Z
 
 ## Partner evidence
 
@@ -34,3 +34,6 @@ Deployed LaunchCut to production. The Next.js frontend runs on Vercel with NEXT_
 
 ### 2026-12-24 - 8033f6b
 Replaced the placeholder showcase clips with pre-rendered sample reels made for the showcase, not Hedra output. Each of the six seeded scenes is now an 8 s 1080p motion-graphics clip (animated product UI, kinetic type, camera moves) rendered frame by frame from HTML in headless Chromium with Playwright and encoded with ffmpeg. The voiceover is each scene's seeded script read by Kokoro-82M, a local open-weight TTS model, muxed into the clip over a synthesized pad; seed data is unchanged. The landing page now autoplays a hero montage and a playing scene filmstrip, and the studio player plays the reel gaplessly with sound, synced captions, seek and mute. Live Firecrawl and Hedra generation is unchanged and still waits on API keys (`tools/reels/render.mjs`, `tools/reels/scenes/`, `components/launch/reel-player.tsx`, `app/page.tsx`).
+
+### 2026-12-24 - 4d6ce1d
+Re-cut the six pre-rendered sample reels and the hero montage in a faster, beat-synced motion-graphics style. These are still samples made for the showcase, not Hedra output. Each scene is an HTML page captured frame by frame at 60 fps in headless Chromium and encoded with ffmpeg. Cuts land on a 112.5 BPM grid, on-screen words are timed to each spoken word (faster-whisper word timings over the Kokoro-82M voiceover), and the music and sound effects are synthesized locally in `tools/reels/music.py`, with no third-party audio. The seeded scripts and seed data are unchanged. The site header is now a floating glass pill. Past 40 px of scroll it narrows from 1200 to 940 px with a spring ease, and its tint and edge blur fade in. Anchors still land below it. Live Firecrawl and Hedra generation is unchanged and still waits on API keys (`tools/reels/`, `components/launch/site-header.tsx`, `app/globals.css`).
